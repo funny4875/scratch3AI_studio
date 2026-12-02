@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+
+{% block title %}更新 |MakeCore{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/updates.css">
+{% endblock %}
+
+{% block content %}
+<div class="updates-container">
+  <h1 class="page-title" style="margin-top: -20px;">最新消息</h1>
+  <p class="page-subtitle">隨時了解 MakeCore 中發布的每項變更和功能</p>
+
+  <div class="timeline" style="margin-top: -50px;">
+
+    <!-- Version 4.1.0 – Leaderboard -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 10 月 24 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本4.1.0</h2>
+        <div class="version-meta"><span class="version-type">新功能</span></div>
+        <ul>
+          <li>引入了排行榜來追蹤用戶評分和競賽。</li>
+          <li>顯示排名、用戶名、參加的比賽及其評分。</li>
+          <li>每頁 30 個使用者的頁面系統，以獲得更好的效能。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 4.0.1 – UI Updates -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 10 月 22 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本4.0.1</h2>
+        <div class="version-meta"><span class="version-type">使用者介面更新</span></div>
+        <ul>
+          <li>使用更新的顏色改進了頁面設計。</li>
+          <li>保持所有主題的主題一致性。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 4.0.0 – Google Login -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 10 月 18 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本4.0.0</h2>
+        <div class="version-meta"><span class="version-type">認證</span></div>
+        <ul>
+          <li>實施了 Google OAuth 登錄，以實現更快的免密碼登入。</li>
+          <li>通過Google帳戶一鍵認證。</li>
+          <li>提高了安全性和使用者體驗。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.4.0 – Bug Fixes -->
+    <div class="timeline-item">
+        <div class="timeline-date">2025 年 8 月 30 日</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h2>版本3.4.0</h2>
+          <div class="version-meta"><span class="version-type">新功能</span></div>
+          <ul>
+            <li>建立了專門的「新增功能」更新頁面，讓使用者了解所有最新變更和功能。</li>
+            <li>在網站的導航欄中添加了“更新”鏈接，以便快速訪問。</li>
+            <li>重新組織了導航欄，以獲得更清晰、更直觀的導航體驗。</li>
+          </ul>
+        </div>
+    </div>
+
+    <!-- Version 3.3.4 – Bug Fixes -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 27 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.3.4</h2>
+        <div class="version-meta"><span class="version-type">錯誤修復</span></div>
+        <ul>
+          <li>修復了程式連結的問題，以便編輯程式現在可以正常工作。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.3.3 – Ad & UI Updates -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 24 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.3.3</h2>
+        <div class="version-meta"><span class="version-type">Ad & UI Updates</span></div>
+        <ul>
+          <li>為藍色和綠色主題添加了新的廣告圖示。</li>
+          <li>更改了導覽列的順序以獲得更好的可用性。</li>
+          <li>修復了影響佈局和顯示的小錯誤。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.3.2 – Cleanup & Featured Program -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 23 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.3.2</h2>
+        <div class="version-meta"><span class="version-type">Cleanup & Featured Program</span></div>
+        <ul>
+          <li>調整頁邊距和間距以獲得更清晰的外觀。</li>
+          <li>修復了一些與廣告相關的顯示問題。</li>
+          <li>刪除了不必要的廣告測試資料。</li>
+          <li>已完成精選作品部分的更新。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.3.1 – Featured Program Additions -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 22 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.3.1</h2>
+        <div class="version-meta"><span class="version-type">精選作品</span></div>
+        <ul>
+          <li>對系統進行了微小的改進。</li>
+          <li>新增了精選作品以突出特殊作品。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.2.0 – Ads Integration -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 20 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.2.0</h2>
+        <div class="version-meta"><span class="version-type">廣告整合</span></div>
+        <ul>
+          <li>完成廣告的最終更新。</li>
+          <li>新增了廣告訊息和頁面。</li>
+          <li>包括廣告管理所需的文件。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.2.0 (Dev Build) – Supporting Updates -->
+
+    <!-- Version 3.1.0 – Badges & UI Enhancements -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 17 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.1.0</h2>
+        <div class="version-meta"><span class="version-type">Badges & UI</span></div>
+        <ul>
+          <li>完成了徽章系統的更新。</li>
+          <li>為個人首頁和通知添加了新的圖示和視覺效果。</li>
+          <li>修復了用戶介面的小錯誤並添加了缺少的徽章。</li>
+          <li>更新了應用程式中的邏輯以正確顯示徽章。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 3.0.0 – Theme & Layout Redesign -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 16 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本3.0.0</h2>
+        <div class="version-meta"><span class="version-type">Theme & Layout</span></div>
+        <ul>
+          <li>在帳戶設定中引入了帶有主題切換器的新主題。</li>
+          <li>新增了藍色主題以及相關徽章。</li>
+          <li>改進佈局和主題更改邏輯的小修復。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.9.0 – Icons & Styles -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 15 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.9.0</h2>
+        <div class="version-meta"><span class="version-type">Icons & Styles</span></div>
+        <ul>
+          <li>更新了個人首頁和創作坊的圖示。</li>
+          <li>改進了程序風格和回饋視覺效果。</li>
+          <li>修復了佈局和顏色問題，使一切看起來更加一致。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.8.0 – Appearance & SEO Enhancements -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 14 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.8.0</h2>
+        <div class="version-meta"><span class="version-type">Design & SEO</span></div>
+        <ul>
+          <li>更新了顏色和視覺效果，使其更加令人興奮。</li>
+          <li>新增了網站地圖和 SEO 改進，以幫助搜尋引擎找到該網站。</li>
+          <li>改進了某些主題的徽章顯示。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.7.0 – GLX Theme Rollout -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 12 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.7.0</h2>
+        <div class="version-meta"><span class="version-type">主題發布</span></div>
+        <ul>
+          <li>推出了綠色主題，並更新了顏色和登陸頁面。</li>
+          <li>改進了行動設計並刪除了不必要的元素。</li>
+          <li>新增了特定於綠色主題的新圖示。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.6.0 – Responsive Updates & Navbar Tweaks -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 9 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.6.0</h2>
+        <div class="version-meta"><span class="version-type">Responsive & Navbar</span></div>
+        <ul>
+          <li>使頁面適合行動設備，包括程式清單和登陸頁面。</li>
+          <li>更新了登入使用者和訪客使用者的導覽列。</li>
+          <li>在需要時改進了圖標並禁用了文字選擇。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.5.0 – Navigation & Analytics -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 6 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.5.0</h2>
+        <div class="version-meta"><span class="version-type">Navbar & Analytics</span></div>
+        <ul>
+          <li>更新了 MakeJam 的導覽標題並刪除了舊標題。</li>
+          <li>向導航列新增了分析和狀態圖示。</li>
+          <li>修復了評級顯示問題並改進了行動選單。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.4.0 – Rating Logic Fixes -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 5 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.4.0</h2>
+        <div class="version-meta"><span class="version-type">錯誤修復</span></div>
+        <ul>
+          <li>修正了多個功能的評級計算錯誤。</li>
+          <li>確保 MakeJam 始終使用最新版本進行建置。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.3.0 – Layout Adjustments -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 4 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.3.0</h2>
+        <div class="version-meta"><span class="version-type">佈局改進</span></div>
+        <ul>
+          <li>新增了移動選單圖示並調整了較小螢幕的佈局。</li>
+          <li>新增了到行動登陸頁面的分析連結。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.2.0 – Badges Tile -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 8 月 3 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.2.0</h2>
+        <div class="version-meta"><span class="version-type">導覽列功能</span></div>
+        <ul>
+          <li>在導覽列中新增了徽章圖塊，以便使用者可以輕鬆查看成就。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.1.0 – MakeJam & Auth UI -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 27 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本2.1.0</h2>
+        <div class="version-meta"><span class="version-type">使用者介面波蘭語</span></div>
+        <ul>
+          <li>改進了創作坊創建頁面和身份驗證按鈕。</li>
+          <li>更新了回饋電子郵件欄位並新增了導航箭頭。</li>
+          <li>最終完成了登陸頁面和導覽列的改進。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 2.0.0 – Landing Page Improvements -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 24 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.9.0</h2>
+        <div class="version-meta"><span class="version-type">著陸增強功能</span></div>
+        <ul>
+          <li>更新了登陸頁面佈局和視覺效果。</li>
+          <li>改進了箭頭和開放圖圖​​像，以實現更好的社交媒體預覽。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.9.0 – SEO & Infrastructure -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 22 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.8.1</h2>
+        <div class="version-meta"><span class="version-type">SEO & Infrastructure</span></div>
+        <ul>
+          <li>添加元標記和網站地圖以實現更好的搜尋引擎優化。</li>
+          <li>新增了提示，提醒使用者檢查垃圾郵件資料夾中是否有電子郵件。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.8.0 – Badge System Rollout -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 20 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.8.0</h2>
+        <div class="version-meta"><span class="version-type">徽章系統</span></div>
+        <ul>
+          <li>新增了完整的徽章系統，包括模式、顯示和評級圖表更新。</li>
+          <li>用戶現在可以在「我的計畫」部分賺取和查看徽章。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.7.0 – UI & Database Updates -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 18 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.7.0</h2>
+        <div class="version-meta"><span class="version-type">UI & DB Updates</span></div>
+        <ul>
+          <li>改進了徽章顯示和工具提示 UI。</li>
+          <li>修復了與資料庫相關的小顯示錯誤。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.6.0 – Badges Generation & Submission -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 17 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.6.0</h2>
+        <div class="version-meta"><span class="version-type">徽章邏輯</span></div>
+        <ul>
+          <li>修復了徽章創建邏輯和應用程式更新。</li>
+          <li>新增徽章系統公告和條件設定。</li>
+          <li>引入了收藏徽章模式。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.5.0 – Badges Assets & Bugs -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 16 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.5.0</h2>
+        <div class="version-meta"><span class="version-type">徽章資產</span></div>
+        <ul>
+          <li>更新了徽章圖像和工具提示。</li>
+          <li>新增了創建徽章所需的腳本和資源。</li>
+          <li>修復了徽章顯示中的小錯誤。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.4.0 – Build & DB Setup -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 15 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.4.0</h2>
+        <div class="version-meta"><span class="version-type">Build & DB</span></div>
+        <ul>
+          <li>設定資料庫、備份和初始徽章。</li>
+          <li>更新了個人首頁 UI 並將「我的程式」新增至導覽列。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.3.0 – Auth & Notification Features -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 14 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.3.0</h2>
+        <div class="version-meta"><span class="version-type">Auth & Notifications</span></div>
+        <ul>
+          <li>Added notification counters and hit/view tracking.</li>
+          <li>修復了評級圖表錯誤並改進了通知 UI。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.2.0 – Developer Features & UI Enhancements -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 4 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.2.0</h2>
+        <div class="version-meta"><span class="version-type">Dev & UI</span></div>
+        <ul>
+          <li>在程式頁面中新增了開發人員連結。</li>
+          <li>創建了帶有分析追蹤的 404 頁面。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.1.0 – Tierlist & Studio Improvements -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 7 月 1 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.1.0</h2>
+        <div class="version-meta"><span class="version-type">Bug Fixes & UI</span></div>
+        <ul>
+          <li>改進了層級清單和創作坊使用者介面。</li>
+          <li>修復了作品瀏覽和創作坊詳細資訊中的錯誤。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Version 1.0.0 – Initial Release -->
+    <div class="timeline-item">
+      <div class="timeline-date">2025 年 6 月 14 日</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <h2>版本1.0.0</h2>
+        <div class="version-meta"><span class="version-type">初始版本</span></div>
+        <ul>
+          <li>第一次提交！</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

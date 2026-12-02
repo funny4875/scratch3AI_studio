@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/feedback.css">
+{% endblock %}
+{% block content %}
+<div class="feedback-form-wrapper">
+  <h2>傳送回饋</h2>
+  <form action="/feedback" method="POST">
+    <label for="feedback_type">類型：</label>
+    <select name="feedback_type" id="feedback_type" required>
+      <option value="General">一般回饋</option>
+      <option value="Bug">錯誤報告</option>
+      <option value="Feature">功能請求</option>
+      <option value="Other">其他</option>
+    </select>
+    <label for="feedback_text">您的回饋：</label>
+    <textarea name="feedback_text" id="feedback_text" required rows="5" placeholder="描述您的回饋、錯誤或建議..."></textarea>
+    <label for="feedback_email">您的電子郵件（可選）：</label>
+    <input type="email" name="feedback_email" id="feedback_email" placeholder="example@domain.com">
+    <button type="submit" class="btn-orange">傳送回饋</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

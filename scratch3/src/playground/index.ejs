@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google" value="notranslate">
+  <link rel="shortcut icon" href="static/favicon.ico">
+  <title><%= htmlWebpackPlugin.options.title %></title>
+  <script>
+    window.localProjectReady = !new URLSearchParams(window.location.search).has('project_id');
+    window.localProjectSaving = false;
+    function captureScratchThumbnail() {
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('擷取縮圖逾時')), 5000);
+        try {
+          window.scratch.getProjectCover(async dataUrl => {
+            clearTimeout(timeout);
+            try {
+              if (!dataUrl || !dataUrl.startsWith('data:image/png')) throw new Error('縮圖格式錯誤');
+              resolve(await (await fetch(dataUrl)).blob());
+            } catch (error) { reject(error); }
+          });
+        } catch (error) { clearTimeout(timeout); reject(error); }
+      });
+    }
+  </script>
+  <% if (htmlWebpackPlugin.options.sentryConfig) { %>
+  <!-- Sentry error logging to help with finding bugs -->
+  <script src="https://cdn.ravenjs.com/3.22.1/raven.min.js" crossorigin="anonymous"></script>
+  <script>Raven.config(<%= htmlWebpackPlugin.options.sentryConfig %>).install();</script>
+  <!-- /Sentry -->
+  <% } %>
+  <script>
+    window.scratchConfig = {
+      session: {
+        token: "", // 用户Token
+        username: "本機使用者" //用户名
+      },
+      backpack:{
+        enable: false, // 本機社群尚未實作背包
+        api: "/api/teaching/scratch/backpack", //背包API接口
+      },
+      cloudData:{
+        enable: false, // 本機社群尚未實作雲端變數
+        id: "create", //默认云变量ID，可使用window.scratch.setCloudId更换ID
+        api: window.location.hostname + ":8081/api/websocket/scratch/cloudData" //云变量API地址
+      },
+      projectInfo: {//作品信息
+        projectName: "",
+        authorUsername: "admin",
+        authorAvatar: './static/avatar.png',
+      },
+      logo: {
+        show: true, //是否显示
+        url:  window.location.protocol+"//"+window.location.host + "/static/logo.png", //logo地址，支持base64图片
+        handleClickLogo: () => { //处理LOGO点击事件
+        }
+      },
+      menuBar: {
+        //菜单栏样式
+        style: {
+          background: 'hsla(215, 100%, 65%, 1)',
+        },
+        //切换语言按钮
+        languageButton:{
+          show: true, //是否显示
+          defaultLanguage: 'zh-tw' //默认语言 en zh-cn zh-tw
+        },
+        //新建按钮
+        newButton:{
+          show: true, //是否显示
+          handleBefore(){
+            //拦截点击事件，返回true继续执行
+            return true
+          }
+        },
+        //从计算机加载按钮
+        loadFileButton:{
+          show: true, //是否显示
+          handleBefore(){
+            //拦截点击事件，返回true继续执行
+            return true
+          }
+        },
+        //保存到计算机按钮
+        saveFileButton:{
+          show: true, //是否显示
+          handleBefore(){
+            //拦截点击事件，返回true继续执行
+            return true
+          }
+        },
+        //加速模式按钮
+        turboModeButton:{
+          show: true //是否显示
+        },
+        //教程按钮
+        helpButton:{
+          show: true, //是否显示
+          handleBefore:()=>{
+            //拦截点击事件，返回true继续执行
+            return true
+          }
+        },
+        //我的物品按钮
+        myStuff:{
+          show: false, // 本機社群另有作品列表
+          url: '/myProject' //跳转的连接
+        },
+        //用户头像按钮
+        userAvatar:{
+          show: true, //是否显示
+          username: '未登录', //用户名
+          avatar:  window.location.protocol+"//"+window.location.host + '/static/avatar.png', //用户头像
+          handleClick(){
+            //点击头像，可以弹出登录框等操作
+          }
+        },
+        //自定义按钮
+        customButtons: [
+          {
+            show: true, //是否显示
+            buttonName: '儲存作品', //按钮名
+            style:{ //按钮样式
+              color: 'white',
+              background: 'hsla(30, 100%, 55%, 1)',
+            },
+            handleClick:()=>{ //按钮事件
+              if (!window.localProjectReady) { alert('作品尚未載入完成，請稍候。'); return; }
+              if (window.localProjectSaving) return;
+              window.localProjectSaving = true;
+              window.scratch.getProjectFile(async (file, saveError) => {
+                try {
+                  if (saveError || !file) throw new Error('產生作品檔失敗，請檢查素材並再試一次。');
+                  const params = new URLSearchParams(window.location.search);
+                  const data = new FormData();
+                  data.append('file', file, 'project.sb3');
+                  data.append('name', window.scratch.getProjectName() || 'Scratch 作品');
+                  if (params.get('project_id')) data.append('project_id', params.get('project_id'));
+                  try { data.append('thumbnail', await captureScratchThumbnail(), 'thumbnail.png'); }
+                  catch (error) { console.warn('無法擷取作品縮圖', error); }
+                  const response = await fetch('/api/scratch/save', {method:'POST', body:data, credentials:'same-origin'});
+                  const result = await response.json();
+                  if (!response.ok) throw new Error(result.error || '儲存失敗');
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('project_id', result.id);
+                  window.history.replaceState(null, '', url);
+                  let notice = document.getElementById('local-save-notice');
+                  if (!notice) {
+                    notice = document.createElement('div');
+                    notice.id = 'local-save-notice';
+                    notice.setAttribute('role', 'status');
+                    Object.assign(notice.style, {position: 'fixed', top: '54px', right: '16px', zIndex: '9999', background: '#fff', color: '#333', border: '2px solid #4c97ff', borderRadius: '8px', padding: '12px', boxShadow: '0 2px 8px #0004'});
+                    document.body.appendChild(notice);
+                  }
+                  notice.textContent = result.thumbnail_saved ? '作品與縮圖已儲存。 ' : '作品已儲存，但縮圖未更新。 ';
+                  const link = document.createElement('a');
+                  link.href = 'http://127.0.0.1:5000/program/' + result.id;
+                  link.textContent = '開啟作品頁，加入創作坊';
+                  notice.appendChild(link);
+                } catch (error) { alert(error.message); }
+                finally { window.localProjectSaving = false; }
+              });
+            }
+          },
+          //可继续新增按钮
+        ]
+      }, 
+      blocks:{
+         // 积木缩放比例
+        scale: 0.8,
+        // 隐藏分类 费雷见README附录：
+        // 如需动态隐藏显示分类或积木，修改此配置后需手动执行 window.vm.emitWorkspaceUpdate()
+        hideCatagorys:[], 
+        //隐藏积木 积木代码见README附录：
+        hideBlocks:[],
+      },
+      stageArea:{ //舞台设置
+        fullscreenButton:{ //全屏按钮
+          show: true,
+          handleBeforeSetStageUnFull(){ //拦截退出全屏，返回true继续执行
+            return true
+          },
+          handleBeforeSetStageFull(){ //拦截全屏，返回true继续执行
+            return true
+          }
+        },
+        startButton:{ //开始按钮
+          show: true,
+          handleBeforeStart(){ //拦截开始按钮，返回true继续执行
+            return true
+          }
+        },
+        stopButton:{ // 停止按钮
+          show: true,
+          handleBeforeStop(){ //拦截停止按钮，，返回true继续执行
+            return true
+          }
+        }
+      },
+      //scratch vm初始化完毕
+      handleVmInitialized: (vm) => {
+        window.vm = vm
+      },
+      //作品加载完毕
+      handleProjectLoaded:() => {
+      },
+      //默认作品加载完毕
+      handleDefaultProjectLoaded:() => {
+        const id = new URLSearchParams(window.location.search).get('project_id');
+        if (id && /^\d+$/.test(id)) {
+          fetch('/api/scratch/projects/' + id).then(response => {
+            if (!response.ok) throw new Error('找不到作品資料');
+            return response.json();
+          }).then(project => {
+            window.scratch.loadProject('/api/scratch/projects/' + id + '/file', error => {
+              if (error) { alert('作品載入失敗，請重新開啟。'); return; }
+              window.scratch.setProjectName(project.name);
+              window.localProjectReady = true;
+              if (!project.has_thumbnail) {
+                captureScratchThumbnail().then(blob => {
+                  const form = new FormData();
+                  form.append('thumbnail', blob, 'thumbnail.png');
+                  return fetch('/api/scratch/projects/' + id + '/thumbnail', {method:'POST', body:form, credentials:'same-origin'});
+                }).then(response => {
+                  if (!response.ok) throw new Error('無法保存縮圖');
+                  if (new URLSearchParams(window.location.search).has('thumbnail_for_studio')) window.parent.postMessage({type: 'scratch-thumbnail-finished', projectId: id}, 'http://127.0.0.1:5000');
+                }).catch(error => console.warn('無法產生既有作品縮圖', error));
+              }
+            });
+          }).catch(() => alert('作品載入失敗，請重新開啟。'));
+        }
+      },
+      //默认项目地址,不需要修请删除本配置项
+      defaultProjectURL:  window.location.protocol+"//"+window.location.host +  "/static/project.sb3",
+      //素材库配置
+      assets:{
+        //素材库地址，默认为/static下的素材库
+        assetHost: window.location.protocol+"//"+window.location.host + '/static',
+        //素材库索引地址
+        defaultIndex:{
+          sprites:  window.location.protocol+"//"+window.location.host +  "/static/json_index/sprites.json",
+          costumes:  window.location.protocol+"//"+window.location.host +  "/static/json_index/costumes.json",
+          backdrops:  window.location.protocol+"//"+window.location.host +  "/static/json_index/backdrops.json",
+          sounds:  window.location.protocol+"//"+window.location.host +  "/static/json_index/sounds.json"
+        },
+        //拦截角色库打开
+        handleBeforeSpriteLibraryOpen(){
+          console.log("角色库打开")
+          //追加素材库
+          // window.scratch.pushSpriteLibrary(Arrays)
+          return true;
+        },
+        //拦截造型库打开
+        handleBeforeCostumesLibraryOpen(){
+          return true;
+        },
+        //拦截背景库打开
+        handleBeforeBackdropsLibraryOpen(){
+          return true;
+        },
+        //拦截声音库打开
+        handleBeforeSoundLibraryOpen(){
+          return true;
+        }
+      },
+    }
+
+    //api
+    /**
+     * window.scratch.loadPorject(url, callback)
+     * window.scratch.getProjectFile(callback(file))
+     * window.scratch.getProjectCover(callback(file))
+     * window.scratch.getProjectName()
+     * window.scratch.setProjectName(projectName)
+     * window.scratch.setPlayerOnly(isPlayerOnly)
+     * window.scratch.setFullScreen(isFullScreen)
+     * 
+     * window.scratch.setEnableCouldData(isEnable) //设置是否开启云变量（会开启或关闭当前连接）
+     * window.scratch.setCloudId(id) //设置云变量ID（会触发一次重连）
+     * window.scratch.setAuthorUsername(authorUsername) //设置作者用户名
+     * window.vm.runtime.hasCloudData() //是否包含云变量
+     */
+
+  </script>
+</head>
+
+<body>
+  <div id="scratch">
+    <p>Loading……</p>
+  </div>
+</body>
+<script>
+
+</script>
+
+</html>

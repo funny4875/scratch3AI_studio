@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}忘記密碼 |MakeCore{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="/static/css/colors.css">
+  <link rel="stylesheet" href="/static/css/auth.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <div class="login-wrapper">
+    <div class="login-layout">
+      <!-- Left Column - Marketing Content -->
+      <div class="marketing-column">
+        <div class="quote-section">
+          <h1 class="quote-title">重設您的密碼</h1>
+          <div class="testimonial">
+            <div class="quote-mark">"</div>
+            <blockquote class="quote-text">
+              別擔心，這會發生在我們最好的人身上！我們將協助您快速、安全地重新存取您的帳戶。
+            </blockquote>
+            <div class="testimonial-author">
+              <div class="author-avatar">
+                <div class="avatar-placeholder">LL</div>
+              </div>
+              <div class="author-info">
+                <div class="author-name">Leo Lu</div>
+                <div class="author-title">MakeCore 開發者</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Images Carousel -->
+        <div class="game-carousel-section">
+          <div class="carousel-header">
+            <h3>加入 1K+ 創作者</h3>
+          </div>
+          <div class="game-carousel">
+            <div class="carousel-track">
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/1.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/2.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/3.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/4.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/5.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/6.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/7.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/8.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/9.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/10.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/11.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/12.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/13.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/14.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/15.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/16.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/17.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/18.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <!-- Duplicates for smooth infinite loop -->
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/1.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/2.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/3.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/4.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/5.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/6.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/7.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/8.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/9.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/10.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/11.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/12.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/13.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/14.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/15.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/16.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/17.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+              <div class="carousel-item">
+                <img src="/static/uploads/carousel/18.png" alt="遊戲截圖" class="carousel-image">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Forgot Password Form -->
+      <div class="login-form-column">
+        <div class="auth-container">
+          <h2>忘記密碼</h2>
+          <h3>不用擔心，我們會向您發送重置說明</h3>
+          <form method="POST" action="/forgot">
+            <label for="email">電子郵件</label>
+            <div class="input-group">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input type="email" id="email" name="email" placeholder="輸入您的電子郵件" required>
+            </div>
+            
+            <button type="submit" class="auth-submit">重設密碼</button>
+          </form>
+
+          <div class="auth-alt">
+            還記得您的密碼嗎？ <a href="/login">返回登入</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

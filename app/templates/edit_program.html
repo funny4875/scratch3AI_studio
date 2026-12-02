@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  <title>編輯作品 |MakeCore</title>
+  <link rel="stylesheet" href="/static/css/edit_program.css">
+</head>
+{% endblock %}
+{% block content %}
+<body>
+  <div class="scroll-container">
+    <div class="edit-program-container">
+    <div class="edit-title">編輯作品</div>
+    <form class="edit-form" method="POST" enctype="multipart/form-data">
+      <label class="edit-label" for="name">作品名稱</label>
+      <input class="edit-input" type="text" id="name" name="name" required maxlength="120" value="{{ program.name }}">
+
+      <label class="edit-label" for="description">說明</label>
+      <textarea class="edit-textarea" id="description" name="description" required maxlength="300">{{ program.description }}</textarea>
+
+      <label class="edit-label" for="controls">操作方式</label>
+      <textarea class="edit-textarea" id="controls" name="controls" required maxlength="120">{{ program.controls }}</textarea>
+
+      <div class="image-upload-container">
+        <label class="edit-label">作品形象</label>
+        <div>當前影像：</div>
+        {% if program.image_url %}
+          <img src="{{ program.image_url }}" alt="目前作品圖像" class="current-image" id="current-image">
+        {% else %}
+          <img data-theme-src="/static/themes/orange/img/studio_default.svg" alt="預設程式影像" class="current-image" id="current-image">
+        {% endif %}
+        
+        <div class="file-upload">
+          <label for="image" class="file-upload-label">
+            <i class="fas fa-upload"></i> 選擇新圖像
+          </label>
+          <input type="file" id="image" name="image" class="file-upload-input" accept="image/*" onchange="previewImage(this)">
+          <div>點擊以選擇新圖像（JPG、PNG、GIF）</div>
+        </div>
+        
+        <img id="image-preview" class="image-preview" alt="圖片預覽">
+      </div>
+
+      <label class="edit-label" for="program_url">作品網址</label>
+      <input class="edit-input" type="url" id="program_url" name="program_url" value="{{ program.program_url }}" placeholder="https://scratch.mit.edu/projects/...">
+
+      <label class="edit-label" for="version">版本</label>
+      <input class="edit-input" type="text" id="version" name="version" required maxlength="20" value="{{ program.version }}">
+
+<button class="edit-btn" type="submit">儲存變更</button>
+    </form>
+  </div>
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function previewImage(input) {
+    const preview = document.getElementById('image-preview');
+    const currentImage = document.getElementById('current-image');
+    
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        if (currentImage) currentImage.style.display = 'none';
+      }
+      
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>
+{% endblock %}

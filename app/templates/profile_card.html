@@ -1,0 +1,67 @@
+<link rel="stylesheet" href="/static/css/profile_card.css">
+<script>
+
+  
+</script>
+<div>
+  <div class="profile-card-header">
+    <div class="profile-card-avatar-outline">
+      <img data-theme-src="{{ user.viewing_user_profile_pic_url or '/static/themes/makecore/img/default_avatar.svg' }}" alt="個人頭像" class="profile-card-avatar" id="editProfilePicBtn">
+    </div>
+    <div class="profile-card-header-main">
+      <span class="profile-card-username">{{ username }}</span>
+      <span class="profile-card-badge"><img data-theme-src="/static/themes/makecore/img/star.svg" alt="明星" class="profile-card-star-img">
+  {% if makejam_rating is not none %}
+    {% if makejam_rating >= 2000 %}傳奇
+    {% elif makejam_rating >= 1800 %}大師
+    {% elif makejam_rating >= 1600 %}專家
+    {% elif makejam_rating >= 1400 %}中級
+    {% elif makejam_rating >= 1200 %}新手
+    {% else %}初學者
+    {% endif %}
+  {% else %}N/A{% endif %}
+</span>
+    </div>
+    <!-- could be new UI update idk yet -->
+    <!-- {% if session['user'] != user.username %}
+      <form method="POST" action="{{ url_for('follow' if not is_following else 'unfollow', user_id=account_user.id) }}" style="display:inline;">
+        {% if is_following %}
+          <button class="profile-card-follow-btn followed" type="submit">Unfollow</button>
+        {% else %}
+          <button class="profile-card-follow-btn" type="submit">Follow</button>
+        {% endif %}
+      </form>
+    {% endif %} -->
+  </div>
+  <div class="profile-card-bio" style="min-width: 220px;">{{ user.bio or 'No bio set.' }}</div>
+  {% if session['user'] == username %}
+    <a href="/account" class="profile-edit-btn">編輯個人資料</a>
+  {% else %}
+    <form method="POST" action="{{ url_for('follow' if not is_following else 'unfollow', user_id=account_user.id) }}" style="display:inline;">
+      {% if is_following %}
+        <button class="profile-edit-btn followed" type="submit">取消追蹤</button>
+      {% else %}
+        <button class="profile-edit-btn" type="submit">關注</button>
+      {% endif %}
+    </form>
+  {% endif %}
+
+  <div class="profile-card-community-stats">
+    <div class="community-stats-title">社群統計</div>
+    <div class="community-stats-list">
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/viewers.svg" class="community-stats-icon" alt="瀏覽數" style="width:20px;height:15px;"> 瀏覽數 <span class="community-stats-num" style="color: white;">{{ user.views or 0 }}</span></div>
+      <div></div>
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/voted.svg" class="community-stats-icon" alt="讚" style="width:20px;height:20px;"> 讚數 <span class="community-stats-num" style="color: white;">{{ user.upvotes or 0 }}</span></div>
+      <div></div>
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/voted.svg" class="community-stats-icon" alt="倒讚" style="width:20px;height:20px;transform:rotate(180deg);"> 倒讚數 <span class="community-stats-num" style="color: white;">{{ user.downvotes or 0 }}</span></div>
+      <div></div>
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/comments.svg" class="community-stats-icon" alt="留言" style="width:20px;height:20px;"> 留言 <span class="community-stats-num" style="color: white;">{{ user.comments or 0 }}</span></div>
+      <div></div>
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/follow.svg" class="community-stats-icon" alt="追蹤者" style="width:20px;height:autopx;"> 追蹤者 <span class="community-stats-num" style="color: white;">{{ follower or 0 }}</span></div>
+      <div></div>
+      <div class="community-stats-item" style="color: var(--color4)"><img data-theme-src="/static/themes/makecore/img/following.svg" class="community-stats-icon" alt="追蹤中" style="width:20px;height:auto;"> 追蹤中 <span class="community-stats-num" style="color: white;">{{ following or 0 }}</span></div>
+    </div>
+  </div>
+
+</div>
+

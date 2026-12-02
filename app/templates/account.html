@@ -1,0 +1,492 @@
+{% extends 'base.html' %}
+{% block title %}帳戶 |MakeCore{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/account.css">
+<link rel="stylesheet" href="/static/css/toggle_ads.css">
+{% endblock %}
+{% block content %}
+
+<div class="account-header-bg">
+  <div class="account-header">
+    <div class="account-avatar-box">
+      <img data-theme-src="{{ user.profile_pic_url or '/static/themes/makecore/img/default_avatar.svg' }}" alt="個人頭像" class="account-avatar" id="userAvatar">
+      <form id="avatarForm" enctype="multipart/form-data">
+        <input type="file" name="profile_pic" id="accountProfilePicInput" accept="image/*" class="hidden-input" style="display:none;">
+        <button type="button" class="account-avatar-edit-btn" onclick="document.getElementById('accountProfilePicInput').click();">編輯</button>
+      </form>
+    </div>
+    <div class="account-user-info">
+      <div class="account-username">{{ user.username }}</div>
+    </div>
+  </div>
+</div>
+<div class="account-main">
+  <div class="account-sidebar">
+    <ul>
+      <li id="settings-tab" class="active tab-btn" tabindex="0"><span>帳號</span></li>
+      <li id="badges-tab" class="tab-btn" tabindex="0"><span>徽章</span></li>
+      <li id="themes-tab" class="tab-btn" tabindex="0">主題</li>
+      <li style="visibility: hidden;" id="ads-tab" class="tab-btn" tabindex="0">廣告</li>
+      <li style="visibility: hidden;"><span>通知</span></li>
+      <li style="visibility: hidden;"><a href="/followers/{{ user.username }}" style="color:inherit;text-decoration:none;">追蹤者</a></li>
+      <li style="visibility: hidden;"><a href="/following/{{ user.username }}" style="color:inherit;text-decoration:none;">追蹤中</a></li>
+    </ul>
+  </div>
+  <div class="account-content">
+    <!-- Settings -->
+    <div id="settings-content-section">
+      <h3>帳號資訊</h3>
+      <form method="POST" action="/edit_profile" enctype="multipart/form-data" class="account-info-form">
+      <div class="account-info-row">
+        <label>使用者名稱</label>
+        <span>{{ user.username }}</span>
+      </div>
+      <div class="account-info-row">
+        <label>電子郵件</label>
+        <span>{{ user.email }} <button id="showChangeEmailModalBtn" type="button" class="change-email-btn">變更電子郵件</button></span>
+      </div>
+      <div class="account-info-row">
+        <label>密碼</label>
+        {% if not user.password_hash %}
+          <a href="#" id="showSetPasswordModalBtn" class="account-link">設定密碼</a>
+        {% else %}
+          <a href="#" id="showChangePasswordModalBtn" class="account-link">變更密碼</a>
+        {% endif %}
+      </div>
+      <div class="account-info-row">
+        <label>簡介</label>
+        <textarea name="bio" id="bio" maxlength="100" rows="4" oninput="document.getElementById('bio-char-count').textContent = this.value.length + '／100 字';">{{ user.bio|default('', true) }}</textarea>
+        <div id="bio-char-count">{{ user.bio|length if user.bio else 0 }}／100 字</div>
+      </div>
+      <button type="submit" class="account-save-btn">儲存變更</button>
+      </form>
+
+    </div>
+    <!-- Badges -->
+    <div id="badges-content-section" style="display:none;">
+      <h3>徽章</h3>
+      <div class="badge-grid badge-grid-small">
+        {% for badge in all_badges %}
+          <div class="badge-card">
+            <div class="badge-img-tooltip-wrapper">
+              {% if badge.name in earned_badges %}
+                <img 
+                  data-theme-src="{{ badge.icon_url }}" 
+                  alt="{{ badge.name }}" 
+                  class="badge-img-small"
+                  data-badge-type="{{ badge.badge_type }}"
+                  data-required-count="{{ badge.required_count }}"
+                  data-description="{{ badge.description }}">
+              {% else %}
+                <img 
+                  data-theme-src="{{ badge.icon_url.replace('obtained', 'unobtained') }}" 
+                  alt="{{ badge.name }}" 
+                  class="badge-img-small badge-unobtained"
+                  data-badge-type="{{ badge.badge_type }}"
+                  data-required-count="{{ badge.required_count }}"
+                  data-description="{{ badge.description }}">
+              {% endif %}
+              <div class="badge-tooltip">{{ badge.tooltip }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+    <!-- Themes -->
+    <div id="themes-content-section" style="display:none;">
+      <h3>主題</h3>
+      <div id="themePanel">
+        <div class="themeCard" data-theme="orange">
+          <img src="/static/themes/orange/img/orange.svg" alt="橙色主題" class="theme-thumbnail">
+          <div class="theme-swatches">
+            <div class="swatch" style="background: #ffae85;"></div>
+            <div class="swatch" style="background: #ff935d;"></div>
+            <div class="swatch" style="background: #f76820;"></div>
+            <div class="swatch" style="background: #b04a18;"></div>
+          </div>
+          <div class="themeName">橘色</div>
+          <div class="themeDesc">溫暖、充滿活力、歡快，帶有柔和的橙子和深邃的琥珀色。</div>
+        </div>
+
+        <div class="themeCard" data-theme="blue" style="background:#f5fbff">
+          <img src="/static/themes/blue/img/blue.svg" alt="藍色主題" class="theme-thumbnail">
+          <div class="theme-swatches">
+            <div class="swatch" style="background: #b3e3fb;"></div>
+            <div class="swatch" style="background: #6bc7f6;"></div>
+            <div class="swatch" style="background: #0897df;"></div>
+            <div class="swatch" style="background: #044b6f;"></div>
+          </div>
+          <div class="themeName">藍色</div>
+          <div class="themeDesc">天藍色和深海色調，涼爽、平靜、專業。</div>
+        </div>
+
+        <div class="themeCard" data-theme="green" style="background: #f0fff9; border: 1px solid var(--color3);">
+          <img src="/static/themes/green/img/green.svg" alt="綠色主題" class="theme-thumbnail">
+          <div class="theme-swatches">
+            <div class="swatch" style="background: #00ff99;"></div>
+            <div class="swatch" style="background: #00ae69;"></div>
+            <div class="swatch" style="background: #007f4c;"></div>
+            <div class="swatch" style="background: #00321f;"></div>
+          </div>
+          <div class="themeName">綠色</div>
+          <div class="themeDesc" style="color: var(--color8);">清新自然，充滿活力的綠色和森林色調。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Removed ads to participate in Congressional App Challenge, uncomment to add them back -->
+    <div id="ads-content-section" style="display:none;">
+      <h3>廣告</h3>
+  
+      <div id="ads-toggle-container" style="margin-top:1rem;">
+        <form method="POST" action="/update_ads_toggle" id="ads-form" style="margin-top:18px;">
+          <label style="display:inline-flex; align-items:center; cursor:pointer; font-family:'Fira Code', monospace; color: var(--color2); font-size:1.2rem;">
+            <span style="margin-right: 10px;">顯示廣告</span>
+            <input type="checkbox" name="show_ads" id="ads-toggle" {% if user.show_ads %}checked{% endif %}>
+            <span class="toggle-slider">
+              <span class="toggle-slider-span"></span>
+            </span>
+          </label>
+        </form>
+        
+        <div id="ads-benefits">
+          啟用廣告支援 <b>MakeCore</b> 和 <em>解鎖</em>:
+          <ul style="margin-top:0.5rem;">
+            <li>使用者名稱出現在 <em>製作人員</em> 部分</li>
+            <li>作品 <u>會</u> 成為特色</li>
+            <li><b>搶先體驗</b> 到未來的更新</li>
+            <li>還有更多！</li>
+          </ul>
+        </div>
+      </div>
+      
+      
+    </div>
+    <!-- Change email modal -->
+    <div id="changeEmailModal" class="modal-bg" style="display:none;">
+      <div class="modal-content">
+        <button class="modal-close" id="closeChangeEmailModal" type="button">&times;</button>
+        <form method="POST" action="/change_email">
+          <div style="font-size:1.32rem; color:var(--color4); font-weight:700; margin-bottom:12px;">更改您的電子郵件地址</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-weight:700; color:var(--color4); margin-bottom:2px;">目前電子郵件</div>
+            <span style="font-size:1.13rem; color:var(--color4);">{{ user.email }}</span>
+            <span style="color:var(--color3); font-size:1.3rem; margin-left:6px;">&#10004;</span>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="new_email" style="font-weight:700; color:var(--color4);">輸入新電子郵件：</label><br>
+            <input type="email" name="new_email" id="new_email" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label for="confirm_password" style="font-weight:700; color:var(--color4);">確認密碼：</label><br>
+            <input type="password" name="confirm_password" id="confirm_password" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;">
+          </div>
+          <button type="submit" style="background:var(--color16); color:var(--color9); border:none; border-radius:8px; padding:8px 22px; font-size:1.08rem; font-family:'Fira Code',monospace; font-weight:700; box-shadow:0 1px 8px rgba(var(--color3-rgb), 0.25); cursor:pointer;">變更電子郵件</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change password Modal -->
+    <div id="changePasswordModal" class="modal-bg" style="display:none;">
+      <div class="modal-content">
+        <button class="modal-close" id="closeChangePasswordModal" type="button">&times;</button>
+        <form method="POST" action="{{ url_for('change_password') }}">
+          <div style="font-size:1.32rem; color:var(--color4); font-weight:700; margin-bottom:12px;">更改您的密碼</div>
+          <div style="margin-bottom:10px;">
+            <label for="old_password" style="font-weight:700; color:var(--color4);">目前密碼：</label><br>
+            <input type="password" name="old_password" id="old_password" required style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;">
+          </div>
+          <div style="margin-bottom:10px;">
+            <label for="new_password" style="font-weight:700; color:var(--color4);">新密碼（最少 8 個字元）：</label><br>
+            <input type="password" name="new_password" id="new_password" required minlength="8" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label for="confirm_new_password" style="font-weight:700; color:var(--color4);">確認新密碼：</label><br>
+            <input type="password" name="confirm_new_password" id="confirm_new_password" required minlength="8" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;">
+          </div>
+          <button type="submit" style="background:var(--color16); color:var(--color9); border:none; border-radius:8px; padding:8px 22px; font-size:1.08rem; font-family:'Fira Code',monospace; font-weight:700; box-shadow:0 1px 8px rgba(var(--color3-rgb), 0.25); cursor:pointer;">變更密碼</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Set Password Modal (for Google OAuth users without password) -->
+    <div id="setPasswordModal" class="modal-bg" style="display:none;">
+      <div class="modal-content">
+        <button class="modal-close" id="closeSetPasswordModal" type="button">&times;</button>
+        <form method="POST" action="{{ url_for('set_password') }}">
+          <div style="font-size:1.32rem; color:var(--color4); font-weight:700; margin-bottom:12px;">設定密碼</div>
+          <div style="margin-bottom:16px; color:var(--color3); font-size:1rem;">您尚未設定MakeCore帳號密碼，請先設定。</div>
+          <div style="margin-bottom:10px;">
+            <label for="new_password_set" style="font-weight:700; color:var(--color4);">密碼：</label><br>
+            <input type="password" name="new_password" id="new_password_set" required minlength="8" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;" placeholder="密碼">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label for="confirm_new_password_set" style="font-weight:700; color:var(--color4);">密碼（再次）：</label><br>
+            <input type="password" name="confirm_new_password" id="confirm_new_password_set" required minlength="8" style="width:100%; max-width:440px; padding:8px 10px; border-radius:6px; border:1.5px solid var(--color2); background:var(--color9); color:var(--color4); font-size:1.08rem; margin-top:2px;" placeholder="密碼（再次）">
+          </div>
+          <button type="submit" style="background:var(--color3); color:var(--color9); border:none; border-radius:8px; padding:8px 22px; font-size:1.08rem; font-family:'Fira Code',monospace; font-weight:700; box-shadow:0 1px 8px rgba(var(--color3-rgb), 0.25); cursor:pointer;">設定密碼</button>
+        </form>
+      </div>
+    </div>
+
+      
+    </form>
+  </div>
+</div>
+
+
+{% include 'modals/badge_modal.html' %}
+
+{% endblock %}
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+
+
+{% block scripts %}
+<script>
+
+const style = document.createElement('style');
+style.textContent = `
+  .account-avatar-box {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: transparent;
+    transition: background-color 0.3s ease;
+  }
+  .account-avatar-box.loading {
+    background-color: var(--color17);
+    border: 4px solid var(--color18);
+    object-fit: cover;
+    box-shadow: 0 2px 16px rgba(var(--color4-rgb), 0.25);
+    width: 110px;
+    height: 110px;
+    border-radius: 20px;
+  }
+  .account-avatar-box.loading .account-avatar {
+    opacity: 0;
+    border: 4px solid var(--color18);
+    object-fit: cover;
+    box-shadow: 0 2px 16px rgba(var(--color4-rgb), 0.25);
+    width: 110px;
+    height: 110px;
+    border-radius: 20px;
+  }
+  .account-avatar-box.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -30px 0 0 -15px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    animation: spin 1s ease-in-out infinite;
+    z-index: 2;
+    border-radius: 20px;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+`;
+document.head.appendChild(style);
+
+document.addEventListener('DOMContentLoaded', function() {
+  // tabs
+  // removed the ads tab for Congressional App Challenge
+  const tabs = ['settings', 'badges', 'themes'];
+  function switchTab(tab) {
+    tabs.forEach(t => {
+      document.getElementById(`${t}-content-section`).style.display = (t === tab ? 'block' : 'none');
+      document.getElementById(`${t}-tab`).classList.toggle('active', t === tab);
+    });
+    window.history.replaceState(null, '', `#${tab}`);
+  }
+  tabs.forEach(t => document.getElementById(`${t}-tab`).addEventListener('click', () => switchTab(t)));
+  const hashTab = window.location.hash.substring(1);
+  switchTab(tabs.includes(hashTab) ? hashTab : 'settings');
+  window.addEventListener('hashchange', () => {
+    const hashTab = window.location.hash.substring(1);
+    if (tabs.includes(hashTab)){
+      switchTab(hashTab);
+    }
+  });
+
+  // modals
+  function setupModal(showBtnId, modalId, closeBtnId) {
+    const showBtn = document.getElementById(showBtnId);
+    const modal = document.getElementById(modalId);
+    const closeBtn = document.getElementById(closeBtnId);
+    if (!showBtn || !modal || !closeBtn) return;
+    showBtn.onclick = e => { e.preventDefault(); modal.style.display = 'flex'; };
+    closeBtn.onclick = () => modal.style.display = 'none';
+    modal.onclick = e => { if (e.target === modal) modal.style.display = 'none'; };
+  }
+  setupModal('showChangeEmailModalBtn', 'changeEmailModal', 'closeChangeEmailModal');
+  setupModal('showChangePasswordModalBtn', 'changePasswordModal', 'closeChangePasswordModal');
+  setupModal('showSetPasswordModalBtn', 'setPasswordModal', 'closeSetPasswordModal');
+
+  // theme
+  const themeCards = document.querySelectorAll('.themeCard');
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    themeCards.forEach(c => c.classList.toggle('active', c.dataset.theme === theme));
+    document.querySelectorAll('img[data-theme-src]').forEach(img => {
+      img.src = img.getAttribute('data-theme-src').replace(/\/themes\/[^/]+\//, `/themes/${theme}/`);
+    });
+  }
+  themeCards.forEach(c => c.addEventListener('click', () => setTheme(c.dataset.theme)));
+  setTheme(localStorage.getItem('theme') || 'orange');
+
+  
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const showAdsServer = {{ 'true' if show_ads else 'false' }};
+    updateAdsDisplay(showAdsServer);
+
+    const adsToggle = document.getElementById('ads-toggle');
+    if (adsToggle) {
+        adsToggle.addEventListener('change', () => {
+            fetch('/update_ads_toggle', {
+                method: 'POST',
+                headers: { 
+                    'X-Requested-With': 'XMLHttpRequest', 
+                    'Content-Type': 'application/x-www-form-urlencoded' 
+                },
+                body: new URLSearchParams(new FormData(document.getElementById('ads-form')))
+            })
+            .then(r => r.json())
+            .then(data => {
+                const show = data.success ? adsToggle.checked : !adsToggle.checked;
+                updateAdsDisplay(show);
+                updateBackgroundForAds(show);
+                if(show) updateAdPosition();
+            })
+            .catch(() => {
+                adsToggle.checked = !adsToggle.checked;
+                updateAdsDisplay(adsToggle.checked);
+                updateBackgroundForAds(adsToggle.checked);
+            });
+        });
+    }
+});
+
+function updateAllProfilePictures(newSrc) {
+    const navbarProfilePics = document.querySelectorAll('.profile-avatar');
+    navbarProfilePics.forEach(img => {
+        img.src = newSrc;
+    });
+
+    const mobileProfilePics = document.querySelectorAll('.profile-avatar');
+    mobileProfilePics.forEach(img => {
+        img.src = newSrc;
+    });
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+const style = document.createElement('style');
+style.textContent = `
+  .avatar-uploading {
+    position: relative;
+  }
+  .avatar-uploading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+`;
+document.head.appendChild(style);
+
+const avatarInput = document.getElementById('accountProfilePicInput');
+const avatarPreview = document.getElementById('userAvatar');
+const avatarContainer = document.querySelector('.account-avatar-box');
+
+if (avatarInput && avatarPreview) {
+  avatarInput.addEventListener('change', () => {
+    if (!avatarInput.files || !avatarInput.files[0]) return;
+
+    avatarContainer.classList.add('loading');
+    const editButton = document.querySelector('.account-avatar-edit-btn');
+    const originalButtonText = editButton.textContent;
+    editButton.textContent = '上傳中';
+    editButton.disabled = true;
+
+    const formData = new FormData();
+    formData.append('profile_pic', avatarInput.files[0]);
+
+    fetch('/edit_profile', {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+          const timestamp = new Date().getTime();
+          const newSrc = `${data.profile_pic_url}${data.profile_pic_url.includes('?') ? '&' : '?'}t=${timestamp}`;
+          
+          const img = new Image();
+          img.onload = () => {
+            avatarPreview.src = newSrc;
+            if (avatarPreview.hasAttribute('data-theme-src')) {
+              avatarPreview.setAttribute('data-theme-src', newSrc);
+            }
+            updateAllProfilePictures(newSrc);
+            
+            setTimeout(() => {
+              avatarContainer.classList.remove('loading');
+              editButton.textContent = originalButtonText;
+              editButton.disabled = false;
+            }, 300);
+          };
+          img.onerror = () => {
+            avatarContainer.classList.remove('loading');
+            editButton.textContent = originalButtonText;
+            editButton.disabled = false;
+          };
+          img.src = newSrc;
+        } else {
+          throw new Error(data.error || 'Failed to upload profile picture');
+        }
+      })
+    .catch(err => {
+      console.error('Upload error:', err);
+      avatarContainer.classList.remove('loading');
+      editButton.textContent = originalButtonText;
+      editButton.disabled = false;
+      alert('無法上傳個人頭像，請重試。');
+    });
+  });
+}
+});
+
+
+</script>
+{% endblock %}

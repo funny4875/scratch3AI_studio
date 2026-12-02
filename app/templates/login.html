@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}登录 |创芯{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="/static/css/colors.css">
+  <link rel="stylesheet" href="/static/css/auth.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+  <!-- OLD - Combined into auth page -->
+  <div class="login-wrapper">
+    <div class="login-layout">
+    <!-- Left Column - Login Form -->
+    <div class="login-form-column">
+      <div class="auth-container">
+        <h2>歡迎回來！</h2>
+        <p class="login-subtitle">登入以存取您的個人首頁並繼續分享精彩的作品。</p>
+        <form method="POST" action="/login">
+          <label for="username">使用者名稱</label>
+          <div class="input-group">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" id="username" name="username" placeholder="輸入您的用戶名" required>
+          </div>
+          
+          <label for="password">密碼</label>
+          <div class="input-group">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <circle cx="12" cy="16" r="1"></circle>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" id="password" name="password" placeholder="輸入您的密碼" required>
+            <svg class="password-toggle" id="togglePassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+          
+          <div class="forgot-password">
+            <a href="/forgot">忘記密碼？</a>
+          </div>
+          <button type="submit" class="auth-submit">登入</button>
+        </form>
+
+        <!-- Google OAuth Button -->
+        <div class="oauth-divider">
+          <span>或</span>
+        </div>
+        
+        <a href="/google-login" class="google-login-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          使用 Google 登入
+        </a>
+
+        <div class="auth-alt">
+          還沒有帳號？ <a href="/signup">註冊</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="marketing-column">
+      <div class="quote-section">
+        <h1 class="quote-title">分享您的遊戲。激勵世界。</h1>
+        <div class="testimonial">
+          <div class="quote-mark">"</div>
+          <blockquote class="quote-text">
+            MakeCore 讓我分享作品更容易，並與熱愛創作的社群交流。
+          </blockquote>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <div class="avatar-placeholder">MC</div>
+            </div>
+            <div class="author-info">
+              <div class="author-name">Leo Lu</div>
+              <div class="author-title">MakeCore 開發者</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Images Carousel -->
+      <div class="game-carousel-section">
+        <div class="carousel-header">
+          <h3>加入 100 多名創作者</h3>
+        </div>
+        <div class="game-carousel">
+          <div class="carousel-track">
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/download_1751039867_miyjdd.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/download_8_1751389862_a17cej.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/iceland_1751083571_hoonaw.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/lavaworld_1751084854_tkavs3.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-04-27_215038_1750826552_t1iwg0.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-22_172945_1750638648_st0tq4.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-23_211153_1750785471_27xnjp.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-26_210238_1750997119_v5bpng.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-26_210752_1750997602_mvicnm.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-26_211102_1750997478_b20dpn.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-06-26_211347_1750997692_mlts0g.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-07-11_12.24.01_PM_1752261855_roxuf0.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-07-11_220009_1752296440_x9orc4.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-08-10_at_2.25.27_PM_1754861318_gyuqfr.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-09-11_at_9.19.13_AM_1757607575_u6jc0e.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-09-23_095009_1758646235_2p1988.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-10-01_215340_1759381000_rmgi5l.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/Screenshot_2025-10-17_220818_1760764388_xu2yji.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+            <div class="carousel-item">
+              <img src="/static/uploads/carousel/zombierush_1751084601_z1memf.png" alt="遊戲截圖" class="carousel-image">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('togglePassword').addEventListener('click', function() {
+  const passwordInput = document.getElementById('password');
+  const toggleIcon = this;
+  
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    toggleIcon.innerHTML = `
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+      <line x1="1" y1="1" x2="23" y2="23"></line>
+    `;
+  } else {
+    passwordInput.type = 'password';
+    toggleIcon.innerHTML = `
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    `;
+  }
+});
+
+// Carousel functionality
+document.addEventListener('DOMContentLoaded', function() {
+  const carouselTrack = document.querySelector('.carousel-track');
+  if (carouselTrack) {
+    // Duplicate items for seamless loop
+    const items = carouselTrack.querySelectorAll('.carousel-item');
+    items.forEach(item => {
+      const clone = item.cloneNode(true);
+      carouselTrack.appendChild(clone);
+    });
+  }
+});
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

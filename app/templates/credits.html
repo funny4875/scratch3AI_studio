@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}學分|MakeCore{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/credits.css">
+{% endblock %}
+{% block content %}
+<div class="credits-container">
+  <h2 class="credits-title">製作人員</h2>
+  <div class="credits-section">
+    <div class="credits-section">
+      <h3>發展</h3>
+      <ul>
+        <li><b>專案經理</b> — 盧利奧</li>
+        <li><b>產品負責人</b> — 盧利奧</li>
+        <li><b>全端開發人員</b> — 盧利奧</li>
+        <li><b>系統架構師</b> — 盧利奧</li>
+        <li><b>資料庫管理器</b> — 盧利奧</li>
+        <li><b>UI/UX Development</b> — 盧利奧</li>
+      </ul>
+
+      <h3>概念</h3>
+      <ul>
+        <li><b>原創概念</b> — 利亞姆·阿門塔</li>
+        <li><b>網站概念擴展</b> — 盧利奧</li>
+      </ul>
+
+      <h3>設計</h3>
+      <ul>
+        <li><b>首席視覺設計師</b> — 盧利奧</li>
+        <li><b>視覺設計師</b> — 利亞姆·阿門塔</li>
+        <li><b>首席平面設計師</b> — 利亞姆·阿門塔</li>
+        <li><b>平面設計師</b> — 卡尤·黃</li>
+        <li><b>平面設計師</b> — 艾薩克·洛佩茲</li>
+      </ul>
+
+
+    </div>
+    
+  </div>
+  <!-- <div class="credits-section">
+    <h3>Open Source & Libraries</h3>
+    <ul>
+      <li>Flask, SQLAlchemy, Jinja2</li>
+      <li>Supabase, Werkzeug</li>
+      <li>Google Fonts: Fira Code</li>
+    </ul>
+  </div> -->
+  <div class="credits-section">
+    <!-- Removed Ads Supporters for Congressional App Challenge -->
+    <!-- <h3>Ads Supporters</h3>
+    <div style="font-family: fira-code, monospace; color: var(--color7); font-size: 1.0rem;">
+      <p>Thanks you to everyone who has supported us with an ad view! Your support helps keep MakeCore running!</p>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+      {% for supporter in supporters %}
+        <div style="width: 200px; height: 70px; display: flex; background-color: var(--color2); align-items:center; border-radius: 10px;">
+          <img data-theme-src="{{ supporter[1] if supporter[1] else '/static/themes/blue/img/default_avatar.svg' }}" style="margin-left: 10px; width: 50px; height: 50px; border-radius: 10px;">
+          <h4 style="margin-left: 10px;"><a style="color: var(--color7); text-decoration: none;" href="/dashboard/{{ supporter[0] }}">{{ supporter[0][:10] ~ '...' if supporter[0]|length > 10 else supporter[0] }}</a></h4>
+        </div>
+
+      {% endfor %}
+      </div>
+    </div> -->
+    <h3>特別感謝</h3>
+    <ul>
+      <li>所有使 MakeCore 成為可能的貢獻者、測試人員和使用者！</li>
+    </ul>
+    
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

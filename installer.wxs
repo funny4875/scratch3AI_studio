@@ -1,0 +1,26 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Scratch AI 創作坊伺服器" Manufacturer="Scratch AI Studio" Version="0.1.0" UpgradeCode="9D585072-650E-4A3E-8194-33FC2A34753F" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="已安裝較新的版本。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+    <Icon Id="AppIcon" SourceFile="icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="ScratchAIStudioServer" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuApp" Name="Scratch AI 創作坊" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+    <Feature Id="MainFeature" Title="Scratch AI 創作坊伺服器">
+      <Component Id="ProgramFiles" Directory="INSTALLFOLDER" Guid="*">
+        <File Id="Launcher" Source="ScratchWorkshopServer.exe" KeyPath="yes" />
+        <File Id="Payload" Source="payload.zip" />
+        <File Id="Readme" Source="README.md" />
+        <File Id="CaddyExample" Source="Caddyfile.example" />
+        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Scratch AI 創作坊伺服器" Target="[INSTALLFOLDER]ScratchWorkshopServer.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuApp" Name="Scratch AI 創作坊伺服器" Target="[INSTALLFOLDER]ScratchWorkshopServer.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RemoveFolder Id="RemoveMenu" Directory="ProgramMenuApp" On="uninstall" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

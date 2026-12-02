@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="orange-theme studio-section" style="max-width:700px;margin:40px auto 0 auto;">
+  <h2 class="studio-title">費率提交</h2>
+  <div style="margin-bottom:18px;">
+    <b>用戶：</b> {{ submission.user.username }}<br>
+    <b>作品：</b> <a href="{{ submission.project_link }}" target="_blank">{{ submission.project_title }}</a><br>
+    <b>說明：</b> {{ submission.description }}
+  </div>
+  <form method="POST" style="margin-top:24px;">
+    <label for="score">分數（0-100）：</label>
+    <input type="number" name="score" id="score" min="0" max="100" value="{{ submission.score or '' }}" required style="width:80px; margin-left:12px;">
+    <button type="submit" class="btn btn-orange" style="margin-left:24px;">保存評級</button>
+  </form>
+  {% if rated %}
+    <div style="margin-top:18px; color:#1fa345; font-weight:bold;">評級已儲存！</div>
+  {% endif %}
+  <div style="margin-top:32px;"><a href="/dashboard" class="btn">返回個人首頁</a></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+{% endblock %}

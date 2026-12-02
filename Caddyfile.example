@@ -1,0 +1,6 @@
+# 範例：由管理員填入實際 DNS 名稱與 PEM 憑證／私鑰路徑。
+# 憑證與根憑證須讓所有學生瀏覽器信任。
+scratch.example.internal {
+    tls C:/scratch-cert/fullchain.pem C:/scratch-cert/private-key.pem
+    reverse_proxy 127.0.0.1:8080
+}

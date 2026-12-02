@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block head %}
+  <link rel="stylesheet" href="/static/css/studio_edit.css">
+  <link rel="stylesheet" href="/static/css/colors.css">
+  {{ super() }}
+{% endblock %}
+{% block content %}
+<div class="studio-section">
+  <h2 class="studio-title">編輯創作坊</h2>
+  <form method="POST" enctype="multipart/form-data" class="studio-form">
+    <div class="form-group">
+      <label for="title">創作坊名稱</label>
+      <input type="text" name="title" id="title" maxlength="100" value="{{ studio.title }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="description">說明</label>
+      <textarea name="description" id="description" rows="4" required>{{ studio.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="thumbnail">縮圖（可選）</label>
+      <input type="file" name="thumbnail" id="thumbnail" accept="image/*">
+      <div style="margin-top: 12px;">
+        <p style="color: var(--color7); font-size: 0.9rem; margin-bottom: 8px;">目前縮圖：</p>
+        {% if studio.thumbnail_url %}
+          <img src="{{ studio.thumbnail_url }}" class="studio-thumb" alt="目前創作坊縮圖" id="current-thumbnail">
+        {% else %}
+          <img data-theme-src="/static/themes/orange/img/studio_default.svg" class="studio-thumb" alt="預設創作坊縮圖" id="current-thumbnail">
+        {% endif %}
+      </div>
+      <div id="new-thumbnail-preview" style="display: none; margin-top: 12px;">
+        <p style="color: var(--color7); font-size: 0.9rem; margin-bottom: 8px;">新的縮圖預覽：</p>
+        <img id="preview-image" class="studio-thumb" alt="新縮圖預覽">
+      </div>
+    </div>
+
+
+
+    <button type="submit" class="studio-btn">儲存變更</button>
+  </form>
+  <a href="{{ url_for('studio_detail', studio_id=studio.id) }}" class="btn-link">← 返回創作坊</a>
+</div>
+{% endblock %}
+{% block scripts %}
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7H9JTC8BY1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7H9JTC8BY1');
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const thumbnailInput = document.getElementById('thumbnail');
+  const previewContainer = document.getElementById('new-thumbnail-preview');
+  const previewImage = document.getElementById('preview-image');
+  const currentThumbnail = document.getElementById('current-thumbnail');
+  
+  thumbnailInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('請選擇圖片檔案。');
+        this.value = '';
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('檔案大小須小於 5 MB。');
+        this.value = '';
+        return;
+      }
+      
+      // Create FileReader to preview the image
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        previewImage.src = e.target.result;
+        previewContainer.style.display = 'block';
+        
+        // Hide current thumbnail if it exists
+        if (currentThumbnail) {
+          currentThumbnail.style.display = 'none';
+        }
+      };
+      
+      reader.readAsDataURL(file);
+    } else {
+      // No file selected, hide preview and show current thumbnail
+      previewContainer.style.display = 'none';
+      if (currentThumbnail) {
+        currentThumbnail.style.display = 'block';
+      }
+    }
+  });
+});
+</script>
+{% endblock %}
