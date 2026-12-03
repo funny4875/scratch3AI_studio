@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="Scratch AI 創作坊伺服器" Manufacturer="Scratch AI Studio" Version="0.1.0" UpgradeCode="9D585072-650E-4A3E-8194-33FC2A34753F" Scope="perUser">
+  <Package Name="Scratch AI 創作坊伺服器" Manufacturer="Scratch AI Studio" Version="0.2.0" UpgradeCode="9D585072-650E-4A3E-8194-33FC2A34753F" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="已安裝較新的版本。" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
     <Icon Id="AppIcon" SourceFile="icon.ico" />

@@ -64,13 +64,13 @@ def editor_file(filename):
 
 @app.route('/_health')
 def health():
-    return jsonify(status='ok', product='scratch-ai-studio', version='0.1.0')
+    return jsonify(status='ok', product='scratch-ai-studio', version='0.2.0')
 
 with app.app_context():
     db.create_all()
 
 print('Scratch 創作坊伺服器已啟動。按 Ctrl+C 可停止。', flush=True)
-print(f'本機網址: http://127.0.0.1:{port}/studios', flush=True)
+print(f'後端監聽位址: {host}:{port}', flush=True)
 print(f'資料目錄: {DATA}', flush=True)
 if not proxied:
     print('目前為 HTTP；校內正式使用攝影機或登入前請設定 HTTPS。', flush=True)

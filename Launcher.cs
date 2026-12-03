@@ -6,13 +6,18 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Drawing;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
 
 class Launcher : Form {
- const string Version = "0.1.0";
+ const string Version = "0.2.0";
  readonly string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
  readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
  Process server;
+ string websiteUrl = null;
  Launcher() {
   Text = "Scratch AI 創作坊伺服器 v" + Version;
   Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -25,20 +30,56 @@ class Launcher : Form {
   Controls.AddRange(new Control[] {start,stop,open,status,help});
   start.Click += async (s,e) => { start.Enabled=false; try { await StartServer(); } catch(Exception x) { status.Text="啟動失敗："+x.Message; } finally { start.Enabled=true; } };
   stop.Click += (s,e) => StopServer();
-  open.Click += (s,e) => { try { Process.Start("http://127.0.0.1:8080/studios"); } catch(Exception x) { MessageBox.Show(x.Message); } };
+  open.Click += (s,e) => { try { if (websiteUrl == null) { MessageBox.Show("請先啟動伺服器。"); return; } Process.Start(websiteUrl); } catch(Exception x) { MessageBox.Show(x.Message); } };
   FormClosing += (s,e) => { if(server!=null && !server.HasExited) { if(MessageBox.Show("關閉視窗會停止本伺服器。確定停止？","Scratch AI 創作坊",MessageBoxButtons.YesNo)!=DialogResult.Yes) e.Cancel=true; else StopServer(); } };
   Shown += async (s,e) => { start.Enabled=false; try { await StartServer(); } catch(Exception x) { status.Text="啟動失敗："+x.Message; } finally { start.Enabled=true; } await CheckUpdates(); };
  }
  async Task StartServer() {
   if(server!=null && !server.HasExited) { status.Text="伺服器已在運行。"; return; }
+  string chosen = ChooseAddress();
+  if (chosen == null) { status.Text="已取消啟動。"; return; }
   status.Text="正在準備伺服器，請稍候…";
   await Task.Run(() => { string marker=Path.Combine(root,".ready"); if(!File.Exists(marker)) { string temp=root+".install-"+Guid.NewGuid().ToString("N"); Directory.CreateDirectory(temp); try { ZipFile.ExtractToDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"payload.zip"),temp); File.WriteAllText(Path.Combine(temp,".ready"),Version); if(Directory.Exists(root)) throw new IOException("執行檔目錄已存在但未完成，請檢查："+root); Directory.Move(temp,root); } finally { if(Directory.Exists(temp)) Directory.Delete(temp,true); } } });
+  string configPath=Path.Combine(data,"server.json");
+  bool proxy=false; int port=8080;
+  if (File.Exists(configPath)) {
+   var settings = new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(configPath));
+   if(settings.ContainsKey("behind_https_proxy")) proxy=Convert.ToBoolean(settings["behind_https_proxy"]);
+   if(settings.ContainsKey("port")) port=Convert.ToInt32(settings["port"]);
+  }
+  if (proxy) {
+   websiteUrl="http://127.0.0.1:"+port+"/studios";
+   MessageBox.Show("目前已設定 HTTPS 反向代理：後端維持在 127.0.0.1。請在 Caddy 或 IIS 設定選擇的 IP（"+chosen+"）及相符憑證；此程式不會自動修改代理或憑證。", "HTTPS 設定");
+  } else websiteUrl="http://"+chosen+":"+port+"/studios";
   var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true};
-  p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data;
+  p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=proxy ? "127.0.0.1" : chosen;
   server=Process.Start(p); server.OutputDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);}; server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);};
   server.BeginOutputReadLine(); server.BeginErrorReadLine(); await Task.Delay(1500);
   if(server.HasExited) throw new Exception("程序已結束，請檢查顯示的錯誤或埠是否被佔用。");
-  Append("伺服器程序已啟動；請按「開啟網站」確認。");
+  status.Text = "伺服器程序已啟動。\r\n"+(proxy ? "本機後端：" : "網站網址：")+websiteUrl+"\r\n"+(proxy ? "HTTPS 網址請依代理設定。" : "其他電腦連線需設定防火牆；攝影機使用需 HTTPS。 ");
+ }
+ static string ChooseAddress() {
+  var addresses = new List<KeyValuePair<string,string>>();
+  addresses.Add(new KeyValuePair<string,string>("127.0.0.1", "127.0.0.1 — 僅此電腦"));
+  foreach (var nic in NetworkInterface.GetAllNetworkInterfaces()) {
+   if (nic.OperationalStatus != OperationalStatus.Up || nic.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+   foreach (var ip in nic.GetIPProperties().UnicastAddresses) {
+    if (ip.Address.AddressFamily != AddressFamily.InterNetwork) continue;
+    string value=ip.Address.ToString();
+    if (value.StartsWith("169.254.") || value.StartsWith("127.")) continue;
+    addresses.Add(new KeyValuePair<string,string>(value, value+" — "+nic.Name));
+   }
+  }
+  using(var dialog=new Form { Text="選擇網站服務的 IP 位址", StartPosition=FormStartPosition.CenterParent, ClientSize=new Size(520,180), FormBorderStyle=FormBorderStyle.FixedDialog, MaximizeBox=false, MinimizeBox=false }) {
+   var label=new Label {Text="請選擇要提供網站服務的網路介面：", Left=20, Top=18, Width=480};
+   var combo=new ComboBox {Left=20,Top=50,Width=480,DropDownStyle=ComboBoxStyle.DropDownList};
+   foreach (var a in addresses) combo.Items.Add(a.Value);
+   combo.SelectedIndex=addresses.Count > 1 ? 1 : 0;
+   var ok=new Button {Text="啟動",DialogResult=DialogResult.OK,Left=300,Top=110,Width=95};
+   var cancel=new Button {Text="取消",DialogResult=DialogResult.Cancel,Left=405,Top=110,Width=95};
+   dialog.Controls.AddRange(new Control[] {label,combo,ok,cancel}); dialog.AcceptButton=ok; dialog.CancelButton=cancel;
+   return dialog.ShowDialog()==DialogResult.OK ? addresses[combo.SelectedIndex].Key : null;
+  }
  }
  void Append(string text) { if(IsDisposed)return; try { BeginInvoke((Action)(()=>{status.Text=text.Length>300?text.Substring(0,300):text;})); } catch {} }
  void StopServer() { if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
