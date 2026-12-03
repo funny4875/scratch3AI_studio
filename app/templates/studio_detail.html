@@ -27,7 +27,7 @@
 
       <div class="studio-desc-label">說明</div>
       <div class="studio-desc-box-new">
-        {{ studio.description or "No description available." }}
+        {{ studio.description or "目前尚無說明。" }}
       </div>
       {% if role == 'creator' %}
       <form method="POST" action="{{ url_for('toggle_anyone_can_add', studio_id=studio.id) }}" style="margin-top:18px;">
@@ -44,8 +44,8 @@
 
     <main class="studio-main-new orange-theme">
       <nav class="studio-tabs-new" style="margin-top: 20px;">
-        <a href="#" class="studio-tab-new active btn-orange" data-tab="projects">作品</a>
-        <a href="#" class="studio-tab-new btn-orange" data-tab="comments">留言</a>
+        <a href="#" class="studio-tab-new active btn-orange" data-tab="projects">作品（{{ projects|length }}）</a>
+        <a href="#" class="studio-tab-new btn-orange" data-tab="comments">留言（{{ comments|length }}）</a>
         <a href="#" class="studio-tab-new btn-orange" data-tab="curators">成員</a>
         <a href="#" class="studio-tab-new btn-orange" data-tab="activity">動態</a>
         {% if is_owner or role in ['creator', 'manager'] %}

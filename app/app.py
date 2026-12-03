@@ -826,7 +826,7 @@ def logout():
 @app.route('/')
 def home():
     username = session.get('user')
-    return render_template('index.html', username=username, current_page="home")
+    return render_template('index.html', username=username, current_page="home", recent_programs=Program.query.order_by(Program.last_updated.desc()).limit(15).all(), recent_studios=Studio.query.filter_by(visibility="public").order_by(Studio.created_at.desc()).limit(15).all())
 
 @app.route('/mindmap')
 def mindmap():
