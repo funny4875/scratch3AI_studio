@@ -1,7 +1,24 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="Scratch AI 創作坊伺服器" Manufacturer="Scratch AI Studio" Version="0.2.0" UpgradeCode="9D585072-650E-4A3E-8194-33FC2A34753F" Scope="perUser">
+  <Package Name="Scratch AI 創作坊伺服器" Manufacturer="Scratch AI Studio" Version="0.3.0" UpgradeCode="9D585072-650E-4A3E-8194-33FC2A34753F" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="已安裝較新的版本。" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="none" />
+    <UI>
+      <Dialog Id="SetupWelcome" Width="370" Height="200" Title="Scratch AI 創作坊安裝程式">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="30" Text="Scratch AI 創作坊伺服器" />
+        <Control Id="Description" Type="Text" X="20" Y="55" Width="330" Height="65" Text="按安裝將程式安裝到這台電腦。完成後，請使用桌面上的 Scratch AI 創作坊伺服器捷徑開啟程式。首次啟動需要準備執行環境。" />
+        <Control Id="Install" Type="PushButton" X="190" Y="160" Width="70" Height="20" Default="yes" Text="安裝"><Publish Event="EndDialog" Value="Return" /></Control>
+        <Control Id="Cancel" Type="PushButton" X="275" Y="160" Width="70" Height="20" Cancel="yes" Text="取消"><Publish Event="EndDialog" Value="Exit" /></Control>
+      </Dialog>
+      <Dialog Id="SetupComplete" Width="370" Height="180" Title="安裝完成">
+        <Control Id="Title" Type="Text" X="20" Y="20" Width="330" Height="25" Text="Scratch AI 創作坊已安裝完成" />
+        <Control Id="Description" Type="Text" X="20" Y="55" Width="330" Height="65" Text="請雙擊桌面上的「Scratch AI 創作坊伺服器」捷徑，選擇網路位址並啟動。首次啟動需要數分鐘。" />
+        <Control Id="Finish" Type="PushButton" X="275" Y="140" Width="70" Height="20" Default="yes" Cancel="yes" Text="完成"><Publish Event="EndDialog" Value="Return" /></Control>
+      </Dialog>
+    </UI>
+    <InstallUISequence>
+      <Show Dialog="SetupWelcome" After="CostFinalize" Condition="NOT Installed" />
+      <Show Dialog="SetupComplete" OnExit="success" Condition="NOT Installed" />
+    </InstallUISequence>
     <Icon Id="AppIcon" SourceFile="icon.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
     <StandardDirectory Id="LocalAppDataFolder">

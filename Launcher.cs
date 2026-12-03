@@ -12,12 +12,13 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
 class Launcher : Form {
- const string Version = "0.2.0";
+ const string Version = "0.3.0";
  readonly string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
  readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
  Process server;
  string websiteUrl = null;
+ readonly object logLock = new object();
  Launcher() {
   Text = "Scratch AI 創作坊伺服器 v" + Version;
   Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -39,7 +40,19 @@ class Launcher : Form {
   string chosen = ChooseAddress();
   if (chosen == null) { status.Text="已取消啟動。"; return; }
   status.Text="正在準備伺服器，請稍候…";
-  await Task.Run(() => { string marker=Path.Combine(root,".ready"); if(!File.Exists(marker)) { string temp=root+".install-"+Guid.NewGuid().ToString("N"); Directory.CreateDirectory(temp); try { ZipFile.ExtractToDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"payload.zip"),temp); File.WriteAllText(Path.Combine(temp,".ready"),Version); if(Directory.Exists(root)) throw new IOException("執行檔目錄已存在但未完成，請檢查："+root); Directory.Move(temp,root); } finally { if(Directory.Exists(temp)) Directory.Delete(temp,true); } } });
+  await Task.Run(() => { string marker=Path.Combine(root,".ready"); if(!File.Exists(marker)) { string temp=root+".install-"+Guid.NewGuid().ToString("N"); Directory.CreateDirectory(temp); try {
+   using (var zip=ZipFile.OpenRead(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"payload.zip"))) {
+    int done=0,total=zip.Entries.Count; string basePath=Path.GetFullPath(temp)+Path.DirectorySeparatorChar;
+    foreach(var entry in zip.Entries) {
+     string dest=Path.GetFullPath(Path.Combine(temp,entry.FullName));
+     if (!dest.StartsWith(basePath,StringComparison.OrdinalIgnoreCase)) throw new IOException("安裝包路徑無效。");
+     if (String.IsNullOrEmpty(entry.Name)) Directory.CreateDirectory(dest);
+     else { Directory.CreateDirectory(Path.GetDirectoryName(dest)); entry.ExtractToFile(dest); }
+     done++; if(done % 100 == 0 || done==total) { int percent=done*100/Math.Max(1,total); Progress("首次準備程式中："+percent+"%\r\n請稍候，首次啟動可能需要數分鐘。"); }
+    }
+   }
+   File.WriteAllText(Path.Combine(temp,".ready"),Version); if(Directory.Exists(root)) throw new IOException("執行檔目錄已存在但未完成，請檢查："+root); Directory.Move(temp,root);
+  } finally { if(Directory.Exists(temp)) Directory.Delete(temp,true); } } });
   string configPath=Path.Combine(data,"server.json");
   bool proxy=false; int port=8080;
   if (File.Exists(configPath)) {
@@ -54,8 +67,15 @@ class Launcher : Form {
   var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true};
   p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=proxy ? "127.0.0.1" : chosen;
   server=Process.Start(p); server.OutputDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);}; server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);};
-  server.BeginOutputReadLine(); server.BeginErrorReadLine(); await Task.Delay(1500);
-  if(server.HasExited) throw new Exception("程序已結束，請檢查顯示的錯誤或埠是否被佔用。");
+  server.BeginOutputReadLine(); server.BeginErrorReadLine();
+  status.Text="伺服器啟動中，正在確認網站回應…";
+  bool ready=false;
+  for(int i=0;i<45;i++) {
+   await Task.Delay(1000);
+   if(server.HasExited) break;
+   try { using(var client=new WebClient()) { client.Proxy=null; var result=await client.DownloadStringTaskAsync(new Uri((proxy ? "http://127.0.0.1:"+port : "http://"+chosen+":"+port)+"/_health")); if(result.Contains("scratch-ai-studio")){ready=true;break;} } } catch(WebException) {}
+  }
+  if(!ready) { if(server!=null && !server.HasExited){server.Kill();server.WaitForExit(5000);} throw new Exception("伺服器未能正常啟動，請檢查埠是否被佔用，或查看資料目錄中的 server.log。"); }
   status.Text = "伺服器程序已啟動。\r\n"+(proxy ? "本機後端：" : "網站網址：")+websiteUrl+"\r\n"+(proxy ? "HTTPS 網址請依代理設定。" : "其他電腦連線需設定防火牆；攝影機使用需 HTTPS。 ");
  }
  static string ChooseAddress() {
@@ -81,7 +101,8 @@ class Launcher : Form {
    return dialog.ShowDialog()==DialogResult.OK ? addresses[combo.SelectedIndex].Key : null;
   }
  }
- void Append(string text) { if(IsDisposed)return; try { BeginInvoke((Action)(()=>{status.Text=text.Length>300?text.Substring(0,300):text;})); } catch {} }
+ void Progress(string text) { if(IsDisposed)return; try { BeginInvoke((Action)(()=>{status.Text=text;})); } catch {} }
+ void Append(string text) { try { lock(logLock) { Directory.CreateDirectory(data); File.AppendAllText(Path.Combine(data,"server.log"),DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ")+" "+text+Environment.NewLine); } } catch {} }
  void StopServer() { if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
  async Task CheckUpdates() { try {
   var info=await Task.Run(()=>{using(var c=new WebClient()){c.Headers.Add("User-Agent","ScratchWorkshopServer");c.Headers.Add("Accept","application/vnd.github+json");return c.DownloadString("https://api.github.com/repos/funny4875/scratch3AI_studio/releases/latest");}});
