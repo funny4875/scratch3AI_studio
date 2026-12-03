@@ -64,7 +64,7 @@ def editor_file(filename):
 
 @app.route('/_health')
 def health():
-    return jsonify(status='ok', product='scratch-ai-studio', version='0.3.0')
+    return jsonify(status='ok', product='scratch-ai-studio', version='0.3.1')
 
 with app.app_context():
     db.create_all()

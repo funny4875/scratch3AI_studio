@@ -6,13 +6,14 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Drawing;
+using System.Text;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
 class Launcher : Form {
- const string Version = "0.3.0";
+ const string Version = "0.3.1";
  readonly string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
  readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
@@ -64,7 +65,7 @@ class Launcher : Form {
    websiteUrl="http://127.0.0.1:"+port+"/studios";
    MessageBox.Show("目前已設定 HTTPS 反向代理：後端維持在 127.0.0.1。請在 Caddy 或 IIS 設定選擇的 IP（"+chosen+"）及相符憑證；此程式不會自動修改代理或憑證。", "HTTPS 設定");
   } else websiteUrl="http://"+chosen+":"+port+"/studios";
-  var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true};
+  var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true, StandardErrorEncoding=Encoding.UTF8, StandardOutputEncoding=Encoding.UTF8};
   p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=proxy ? "127.0.0.1" : chosen;
   server=Process.Start(p); server.OutputDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);}; server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);};
   server.BeginOutputReadLine(); server.BeginErrorReadLine();
