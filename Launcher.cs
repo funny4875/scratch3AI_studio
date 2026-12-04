@@ -14,7 +14,7 @@ using System.Web.Script.Serialization;
 using System.Security.Cryptography;
 
 class Launcher : Form {
- const string Version = "0.5.0";
+ const string Version = "0.5.1";
  readonly string data = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_DATA_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
  readonly string root = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_RUNTIME_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
@@ -169,7 +169,7 @@ class Launcher : Form {
  void StopServer() { if(gateway!=null) { if(!gateway.HasExited) { gateway.Kill(); gateway.WaitForExit(5000); } gateway.Dispose(); gateway=null; } if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
  const string ReleaseApi="https://api.github.com/repos/funny4875/scratch3AI_studio/releases/latest";
  WebClient UpdateClient(bool binary) {
-  var c=new WebClient(); c.Headers.Add("User-Agent","ScratchAIStudio-Updater");
+  var c=new WebClient(); c.Encoding=Encoding.UTF8; c.Headers.Add("User-Agent","ScratchAIStudio-Updater");
   c.Headers.Add("Accept",binary ? "application/octet-stream" : "application/vnd.github+json"); return c;
  }
  async Task CheckUpdates() {
@@ -181,7 +181,7 @@ class Launcher : Form {
    System.Version current, latest;
    string tag=Convert.ToString(release["tag_name"]);
    if(!System.Version.TryParse(Version,out current) || !System.Version.TryParse(tag.TrimStart('v','V'),out latest) || latest<=current) return;
-   var assets=release["assets"] as object[]; Dictionary<string,object> asset=null;
+   var assets=release["assets"] as System.Collections.IEnumerable; Dictionary<string,object> asset=null;
    if(assets!=null) foreach(var item in assets) { var candidate=item as Dictionary<string,object>; if(candidate!=null && Convert.ToString(candidate["name"]).EndsWith(".msi",StringComparison.OrdinalIgnoreCase)) { asset=candidate; break; } }
    if(asset==null) throw new Exception("新版沒有 MSI 安裝檔。");
    string digest=asset.ContainsKey("digest") ? Convert.ToString(asset["digest"]) : "";
