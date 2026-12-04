@@ -13,23 +13,27 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
 class Launcher : Form {
- const string Version = "0.3.1";
- readonly string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
- readonly string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
+ const string Version = "0.4.0";
+ readonly string data = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_DATA_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
+ readonly string root = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_RUNTIME_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
  Process server;
+ Process gateway;
+ string certificatePath;
  string websiteUrl = null;
  readonly object logLock = new object();
  Launcher() {
   Text = "Scratch AI 創作坊伺服器 v" + Version;
   Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-  ClientSize = new Size(520, 250); StartPosition = FormStartPosition.CenterScreen;
+  ClientSize = new Size(520, 300); StartPosition = FormStartPosition.CenterScreen;
   var start = new Button { Text="啟動伺服器", Left=25, Top=25, Width=145, Height=42 };
   var stop = new Button { Text="停止伺服器", Left=185, Top=25, Width=145, Height=42 };
   var open = new Button { Text="開啟網站", Left=345, Top=25, Width=145, Height=42 };
-  status.SetBounds(25,85,470,100); status.Text="尚未啟動。首次啟動需解壓縮程式。";
-  var help = new Label { Text="資料及設定："+data, Left=25, Top=195, Width=470, Height=40 };
-  Controls.AddRange(new Control[] {start,stop,open,status,help});
+  status.SetBounds(25,85,470,140); status.Text="尚未啟動。首次啟動需解壓縮程式。";
+  var cert = new Button { Text="查看測試根憑證", Left=25, Top=235, Width=155, Height=32 };
+  cert.Click += (s,e) => { if(certificatePath!=null && File.Exists(certificatePath)) Process.Start("explorer.exe", "/select,\""+certificatePath+"\""); else MessageBox.Show("選擇網路 IP 並啟動後，才會產生測試根憑證。"); };
+  var help = new Label { Text="資料及設定："+data, Left=195, Top=235, Width=300, Height=45 };
+  Controls.AddRange(new Control[] {start,stop,open,status,cert,help});
   start.Click += async (s,e) => { start.Enabled=false; try { await StartServer(); } catch(Exception x) { status.Text="啟動失敗："+x.Message; } finally { start.Enabled=true; } };
   stop.Click += (s,e) => StopServer();
   open.Click += (s,e) => { try { if (websiteUrl == null) { MessageBox.Show("請先啟動伺服器。"); return; } Process.Start(websiteUrl); } catch(Exception x) { MessageBox.Show(x.Message); } };
@@ -61,12 +65,17 @@ class Launcher : Form {
    if(settings.ContainsKey("behind_https_proxy")) proxy=Convert.ToBoolean(settings["behind_https_proxy"]);
    if(settings.ContainsKey("port")) port=Convert.ToInt32(settings["port"]);
   }
+  bool managedHttps = !proxy && chosen != "127.0.0.1";
   if (proxy) {
    websiteUrl="http://127.0.0.1:"+port+"/studios";
    MessageBox.Show("目前已設定 HTTPS 反向代理：後端維持在 127.0.0.1。請在 Caddy 或 IIS 設定選擇的 IP（"+chosen+"）及相符憑證；此程式不會自動修改代理或憑證。", "HTTPS 設定");
-  } else websiteUrl="http://"+chosen+":"+port+"/studios";
+  } else websiteUrl="http://localhost:"+port+"/studios";
+  // Do not mistake an existing service's health response for our own process.
+  try { var probe=new TcpListener(IPAddress.Loopback,port); probe.Start(); probe.Stop(); }
+  catch(SocketException) { throw new IOException("本機後端埠 "+port+" 已被使用，請先停止佔用的服務。"); }
   var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true, StandardErrorEncoding=Encoding.UTF8, StandardOutputEncoding=Encoding.UTF8};
-  p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=proxy ? "127.0.0.1" : chosen;
+  p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=(proxy || managedHttps) ? "127.0.0.1" : chosen;
+  if(managedHttps) p.EnvironmentVariables["SCRATCH_BEHIND_HTTPS_PROXY"]="1";
   server=Process.Start(p); server.OutputDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);}; server.ErrorDataReceived+=(s,e)=>{if(e.Data!=null) Append(e.Data);};
   server.BeginOutputReadLine(); server.BeginErrorReadLine();
   status.Text="伺服器啟動中，正在確認網站回應…";
@@ -74,10 +83,58 @@ class Launcher : Form {
   for(int i=0;i<45;i++) {
    await Task.Delay(1000);
    if(server.HasExited) break;
-   try { using(var client=new WebClient()) { client.Proxy=null; var result=await client.DownloadStringTaskAsync(new Uri((proxy ? "http://127.0.0.1:"+port : "http://"+chosen+":"+port)+"/_health")); if(result.Contains("scratch-ai-studio")){ready=true;break;} } } catch(WebException) {}
+   try { using(var client=new WebClient()) { client.Proxy=null; var result=await client.DownloadStringTaskAsync(new Uri(((proxy || managedHttps) ? "http://127.0.0.1:"+port : "http://"+chosen+":"+port)+"/_health")); if(result.Contains("scratch-ai-studio")){ready=true;break;} } } catch(WebException) {}
   }
   if(!ready) { if(server!=null && !server.HasExited){server.Kill();server.WaitForExit(5000);} throw new Exception("伺服器未能正常啟動，請檢查埠是否被佔用，或查看資料目錄中的 server.log。"); }
-  status.Text = "伺服器程序已啟動。\r\n"+(proxy ? "本機後端：" : "網站網址：")+websiteUrl+"\r\n"+(proxy ? "HTTPS 網址請依代理設定。" : "其他電腦連線需設定防火牆；攝影機使用需 HTTPS。 ");
+  if(managedHttps) {
+   try { await StartGateway(chosen, port); }
+   catch { StopServer(); throw; }
+   status.Text="伺服器已啟動。\r\n本機："+websiteUrl+"\r\n校內：https://"+chosen+":5000/studios\r\n其他電腦須信任測試根憑證，並允許防火牆連線。";
+  } else status.Text="伺服器已啟動。\r\n"+(proxy ? "本機後端：" : "網站網址：")+websiteUrl+"\r\n"+(proxy ? "HTTPS 網址請依代理設定。" : "本機使用 localhost，可啟用攝影機。");
+ }
+ async Task StartGateway(string address, int backendPort) {
+  string executable=Path.Combine(root,"caddy","caddy.exe");
+  if(!File.Exists(executable)) throw new IOException("找不到 HTTPS 元件，請重新安裝。");
+  try { var probe=new TcpListener(IPAddress.Parse(address),5000); probe.Start(); probe.Stop(); }
+  catch(SocketException) { throw new IOException("所選網路介面的 5000 埠已被使用。"); }
+  Directory.CreateDirectory(data);
+  string config=Path.Combine(data,"lan-test.Caddyfile");
+  string subnet=FindSubnet(address);
+  string contents="{\n    admin off\n    skip_install_trust\n    auto_https disable_redirects\n}\nhttps://"+address+":5000 {\n    bind "+address+"\n    tls internal\n    @outside not remote_ip "+subnet+" 127.0.0.0/8 ::1\n    respond @outside \"Only the selected local subnet can connect.\" 403\n    reverse_proxy 127.0.0.1:"+backendPort+"\n}\n";
+  File.WriteAllText(config,contents,new UTF8Encoding(false));
+  string caddyData=Path.Combine(data,"https-test");
+  certificatePath=Path.Combine(caddyData,"caddy","pki","authorities","local","root.crt");
+  string siteCertificate=Path.Combine(caddyData,"caddy","certificates","local",address,address+".crt");
+  var info=new ProcessStartInfo(executable,"run --config \""+config+"\" --adapter caddyfile") {WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,StandardErrorEncoding=Encoding.UTF8,StandardOutputEncoding=Encoding.UTF8};
+  info.EnvironmentVariables["XDG_DATA_HOME"]=caddyData;
+  info.EnvironmentVariables["XDG_CONFIG_HOME"]=Path.Combine(data,"https-config");
+  gateway=Process.Start(info);
+  gateway.OutputDataReceived+=(sender,e)=>{if(e.Data!=null)Append(e.Data);};
+  gateway.ErrorDataReceived+=(sender,e)=>{if(e.Data!=null)Append(e.Data);};
+  gateway.BeginOutputReadLine(); gateway.BeginErrorReadLine();
+  for(int i=0;i<30;i++) {
+   await Task.Delay(1000);
+   if(gateway.HasExited) break;
+   // Caddy issues this host-specific certificate after loading the listener.
+   // Avoid an unbounded ConnectAsync, which can hang on filtered interfaces.
+   if(i>=1 && File.Exists(certificatePath) && File.Exists(siteCertificate) && !gateway.HasExited) return;
+  }
+  if(!gateway.HasExited){gateway.Kill();gateway.WaitForExit(5000);}
+  gateway.Dispose(); gateway=null;
+  throw new IOException("HTTPS 入口啟動失敗，請檢查 5000 埠及 server.log。");
+ }
+ static string FindSubnet(string address) {
+  foreach(var nic in NetworkInterface.GetAllNetworkInterfaces()) {
+   foreach(var item in nic.GetIPProperties().UnicastAddresses) {
+    if(item.Address.AddressFamily!=AddressFamily.InterNetwork || item.Address.ToString()!=address || item.IPv4Mask==null) continue;
+    byte[] ip=item.Address.GetAddressBytes(), mask=item.IPv4Mask.GetAddressBytes(), network=new byte[4];
+    int bits=0; bool zero=false;
+    for(int i=0;i<4;i++) { network[i]=(byte)(ip[i]&mask[i]); for(int bit=7;bit>=0;bit--) { bool set=(mask[i]&(1<<bit))!=0; if(set && zero) throw new IOException("網路遮罩無效。"); if(set) bits++; else zero=true; } }
+    if(bits==0) throw new IOException("無法判定校內網段，請確認網路介面設定。");
+    return new IPAddress(network)+"/"+bits;
+   }
+  }
+  throw new IOException("找不到所選位址的網路遮罩。");
  }
  static string ChooseAddress() {
   var addresses = new List<KeyValuePair<string,string>>();
@@ -104,7 +161,7 @@ class Launcher : Form {
  }
  void Progress(string text) { if(IsDisposed)return; try { BeginInvoke((Action)(()=>{status.Text=text;})); } catch {} }
  void Append(string text) { try { lock(logLock) { Directory.CreateDirectory(data); File.AppendAllText(Path.Combine(data,"server.log"),DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ")+" "+text+Environment.NewLine); } } catch {} }
- void StopServer() { if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
+ void StopServer() { if(gateway!=null) { if(!gateway.HasExited) { gateway.Kill(); gateway.WaitForExit(5000); } gateway.Dispose(); gateway=null; } if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
  async Task CheckUpdates() { try {
   var info=await Task.Run(()=>{using(var c=new WebClient()){c.Headers.Add("User-Agent","ScratchWorkshopServer");c.Headers.Add("Accept","application/vnd.github+json");return c.DownloadString("https://api.github.com/repos/funny4875/scratch3AI_studio/releases/latest");}});
   var m=System.Text.RegularExpressions.Regex.Match(info,"\"tag_name\"\\s*:\\s*\"([^\"]+)\"");

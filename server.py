@@ -14,7 +14,7 @@ if not CONFIG.exists():
 config = json.loads(CONFIG.read_text(encoding='utf8'))
 host = os.environ.get('SCRATCH_HOST', config['host'])
 port = int(os.environ.get('SCRATCH_PORT', config['port']))
-proxied = bool(config.get('behind_https_proxy', False))
+proxied = bool(config.get('behind_https_proxy', False)) or os.environ.get('SCRATCH_BEHIND_HTTPS_PROXY') == '1'
 if proxied and host not in ('127.0.0.1', 'localhost', '::1'):
     raise SystemExit('HTTPS 反向代理模式必須將 host 設為 127.0.0.1。')
 
@@ -64,7 +64,7 @@ def editor_file(filename):
 
 @app.route('/_health')
 def health():
-    return jsonify(status='ok', product='scratch-ai-studio', version='0.3.1')
+    return jsonify(status='ok', product='scratch-ai-studio', version='0.4.0')
 
 with app.app_context():
     db.create_all()
@@ -74,4 +74,11 @@ print(f'後端監聽位址: {host}:{port}', flush=True)
 print(f'資料目錄: {DATA}', flush=True)
 if not proxied:
     print('目前為 HTTP；校內正式使用攝影機或登入前請設定 HTTPS。', flush=True)
-serve(app, host=host, port=port, threads=int(config.get('threads', 8)), max_request_body_size=55 * 1024 * 1024)
+# Keep a loopback endpoint available for camera use on the server computer.
+# An HTTP LAN IP is not a secure browser context; localhost is.  Do not add
+# another binding in proxy mode or when the chosen host already covers it.
+options = dict(threads=int(config.get('threads', 8)), max_request_body_size=55 * 1024 * 1024)
+if not proxied and host not in ('127.0.0.1', 'localhost', '::1', '0.0.0.0', '*'):
+    serve(app, listen=f'{host}:{port} 127.0.0.1:{port}', **options)
+else:
+    serve(app, host=host, port=port, **options)

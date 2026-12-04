@@ -191,6 +191,22 @@ class VideoProvider {
      */
     onError (error) {
         log.error('Unhandled video io device error', error);
+        if (typeof document === 'undefined' || document.getElementById('scratch-camera-error')) return;
+        let message = '無法啟用攝影機。請確認攝影機已連接，並在瀏覽器允許此網站使用攝影機。';
+        if (!window.isSecureContext) {
+            message = '攝影機需要安全連線：請使用已受信任的 HTTPS 網址，或在伺服器本機使用 localhost。';
+        } else if (error && (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError')) {
+            message = '找不到攝影機。請確認設備已連接，再重新開啟視訊。';
+        } else if (error && (error.name === 'NotReadableError' || error.name === 'TrackStartError')) {
+            message = '攝影機無法使用，請確認沒有被其他程式佔用，再重新開啟視訊。';
+        }
+        const notice = document.createElement('div');
+        notice.id = 'scratch-camera-error';
+        notice.setAttribute('role', 'alert');
+        notice.style.cssText = 'position:fixed;z-index:2147483647;top:16px;left:50%;transform:translateX(-50%);max-width:90%;padding:14px 18px;background:#fff4d6;color:#513700;border:1px solid #c49135;border-radius:8px;box-shadow:0 3px 12px #0004;font:15px sans-serif;';
+        notice.textContent = message;
+        document.body.appendChild(notice);
+        setTimeout(() => { if (notice.parentNode) notice.parentNode.removeChild(notice); }, 10000);
     }
 
     /**

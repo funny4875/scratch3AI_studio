@@ -1081,12 +1081,13 @@ class Scratch3Posenet2ScratchBlocks {
         this.runtime.ioDevices.video.setPreviewGhost(0);
         this.runtime.ioDevices.video.mirror = state === "on";
         this.videoEnabled = true;
-        if (!this.poseNet) {
-          this.runtime.ioDevices.video.enableVideo().then(this.detectPose).catch(console.error);
-        } else {
-          this.poseNet.video = this.runtime.ioDevices.video.provider.video;
-          if (!this._poseRunning && this.poseNet.video && this.poseNet.net) this.poseNet.multiPose();
-        }
+        this.runtime.ioDevices.video.enableVideo().then(() => {
+          const video = this.runtime.ioDevices.video.provider.video;
+          if (!video || !this._active) return;
+          if (!this.poseNet) return this.detectPose();
+          this.poseNet.video = video;
+          if (!this._poseRunning && this.poseNet.net) this.poseNet.multiPose();
+        }).catch(console.error);
       }
     }
 

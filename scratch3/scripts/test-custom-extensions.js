@@ -39,6 +39,16 @@ async function main () {
     video.provider.video = {};
     pose.videoToggle({VIDEO_STATE: 'on'});
     await Promise.resolve(); assert.strictEqual(poseStarts, 1);
+    // When another extension disabled the shared provider, turning PoseNet on
+    // must request a fresh stream even if the model was already constructed.
+    let retryRequests = 0;
+    video.provider.video = null;
+    video.enableVideo = () => { retryRequests++; video.provider.video = {}; return Promise.resolve(); };
+    pose.videoToggle({VIDEO_STATE: 'off'});
+    pose.videoToggle({VIDEO_STATE: 'on'});
+    await Promise.resolve();
+    assert.strictEqual(retryRequests, 1);
+    assert.strictEqual(pose.poseNet.video, video.provider.video);
     runtime.emit('RUNTIME_DISPOSED');
     assert.strictEqual(pose._active, false); assert.strictEqual(pose.poseNet.video, null);
     runtime.emit('PROJECT_LOADED'); assert.strictEqual(pose._active, false);

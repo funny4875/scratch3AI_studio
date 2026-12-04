@@ -11,9 +11,14 @@ const requestStack = [];
 const requestVideoStream = videoDesc => {
     let streamPromise;
     if (requestStack.length === 0) {
-        streamPromise = getUserMedia({
+        // A rejected permission request must not remain cached: after the user
+        // grants permission or connects a camera the next request must retry.
+        streamPromise = Promise.resolve().then(() => getUserMedia({
             audio: false,
             video: videoDesc
+        })).catch(error => {
+            requestStack.length = 0;
+            throw error;
         });
         requestStack.push(streamPromise);
     } else if (requestStack.length > 0) {
