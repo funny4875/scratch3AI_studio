@@ -11,9 +11,10 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
+using System.Security.Cryptography;
 
 class Launcher : Form {
- const string Version = "0.4.0";
+ const string Version = "0.5.0";
  readonly string data = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_DATA_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerData");
  readonly string root = Environment.GetEnvironmentVariable("SCRATCH_STUDIO_RUNTIME_DIR") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScratchWorkshopServerRuntime", Version);
  readonly Label status = new Label();
@@ -38,7 +39,7 @@ class Launcher : Form {
   stop.Click += (s,e) => StopServer();
   open.Click += (s,e) => { try { if (websiteUrl == null) { MessageBox.Show("請先啟動伺服器。"); return; } Process.Start(websiteUrl); } catch(Exception x) { MessageBox.Show(x.Message); } };
   FormClosing += (s,e) => { if(server!=null && !server.HasExited) { if(MessageBox.Show("關閉視窗會停止本伺服器。確定停止？","Scratch AI 創作坊",MessageBoxButtons.YesNo)!=DialogResult.Yes) e.Cancel=true; else StopServer(); } };
-  Shown += async (s,e) => { start.Enabled=false; try { await StartServer(); } catch(Exception x) { status.Text="啟動失敗："+x.Message; } finally { start.Enabled=true; } await CheckUpdates(); };
+  Shown += async (s,e) => { var check=CheckUpdates(); start.Enabled=false; try { await StartServer(); } catch(Exception x) { status.Text="啟動失敗："+x.Message; } finally { start.Enabled=true; } await check; };
  }
  async Task StartServer() {
   if(server!=null && !server.HasExited) { status.Text="伺服器已在運行。"; return; }
@@ -166,11 +167,41 @@ class Launcher : Form {
  void Progress(string text) { if(IsDisposed)return; try { BeginInvoke((Action)(()=>{status.Text=text;})); } catch {} }
  void Append(string text) { try { lock(logLock) { Directory.CreateDirectory(data); File.AppendAllText(Path.Combine(data,"server.log"),DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ")+" "+text+Environment.NewLine); } } catch {} }
  void StopServer() { if(gateway!=null) { if(!gateway.HasExited) { gateway.Kill(); gateway.WaitForExit(5000); } gateway.Dispose(); gateway=null; } if(server!=null && !server.HasExited) { server.Kill(); server.WaitForExit(5000); server.Dispose(); server=null; status.Text="伺服器已停止。"; } else status.Text="伺服器未在運行。"; }
- async Task CheckUpdates() { try {
-  var info=await Task.Run(()=>{using(var c=new WebClient()){c.Headers.Add("User-Agent","ScratchWorkshopServer");c.Headers.Add("Accept","application/vnd.github+json");return c.DownloadString("https://api.github.com/repos/funny4875/scratch3AI_studio/releases/latest");}});
-  var m=System.Text.RegularExpressions.Regex.Match(info,"\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
-  if(m.Success && m.Groups[1].Value.TrimStart('v')!=Version && MessageBox.Show("發現版本 "+m.Groups[1].Value+"。要開啟 GitHub 發布頁查看更新嗎？","版本更新",MessageBoxButtons.YesNo)==DialogResult.Yes) Process.Start("https://github.com/funny4875/scratch3AI_studio/releases/latest");
- } catch {} }
+ const string ReleaseApi="https://api.github.com/repos/funny4875/scratch3AI_studio/releases/latest";
+ WebClient UpdateClient(bool binary) {
+  var c=new WebClient(); c.Headers.Add("User-Agent","ScratchAIStudio-Updater");
+  c.Headers.Add("Accept",binary ? "application/octet-stream" : "application/vnd.github+json"); return c;
+ }
+ async Task CheckUpdates() {
+  bool requested=false;
+  try {
+   ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+   string info; using(var c=UpdateClient(false)) info=await c.DownloadStringTaskAsync(ReleaseApi);
+   var release=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(info);
+   System.Version current, latest;
+   string tag=Convert.ToString(release["tag_name"]);
+   if(!System.Version.TryParse(Version,out current) || !System.Version.TryParse(tag.TrimStart('v','V'),out latest) || latest<=current) return;
+   var assets=release["assets"] as object[]; Dictionary<string,object> asset=null;
+   if(assets!=null) foreach(var item in assets) { var candidate=item as Dictionary<string,object>; if(candidate!=null && Convert.ToString(candidate["name"]).EndsWith(".msi",StringComparison.OrdinalIgnoreCase)) { asset=candidate; break; } }
+   if(asset==null) throw new Exception("新版沒有 MSI 安裝檔。");
+   string digest=asset.ContainsKey("digest") ? Convert.ToString(asset["digest"]) : "";
+   if(!System.Text.RegularExpressions.Regex.IsMatch(digest,@"^sha256:[a-fA-F0-9]{64}$")) throw new Exception("新版缺少 SHA-256 摘要，無法安全更新。");
+   string address=Convert.ToString(asset["browser_download_url"]); Uri uri;
+   if(!Uri.TryCreate(address,UriKind.Absolute,out uri) || uri.Scheme!=Uri.UriSchemeHttps || uri.Host!="github.com" || !uri.AbsolutePath.StartsWith("/funny4875/scratch3AI_studio/releases/download/",StringComparison.Ordinal)) throw new Exception("更新檔位置無效。");
+   if(MessageBox.Show(this,"發現新版 "+tag+"。是否下載並安裝？\r\n安裝前將停止目前的伺服器。","版本更新",MessageBoxButtons.YesNo,MessageBoxIcon.Information)!=DialogResult.Yes) return;
+   requested=true;
+   string updateDir=Path.Combine(data,"updates"); Directory.CreateDirectory(updateDir);
+   string file=Path.Combine(updateDir,"ScratchAIStudio-"+latest+".msi"), temp=file+".download";
+   try {
+    status.Text="正在下載更新，請稍候…";
+    using(var c=UpdateClient(true)) { c.DownloadProgressChanged+=(s,e)=>{ if(!IsDisposed) status.Text="正在下載更新："+e.ProgressPercentage+"%"; }; await c.DownloadFileTaskAsync(uri,temp); }
+    string actual; using(var sha=SHA256.Create()) using(var stream=File.OpenRead(temp)) actual=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
+    if(!actual.Equals(digest.Substring(7),StringComparison.OrdinalIgnoreCase)) throw new Exception("更新檔完整性驗證失敗。");
+    if(File.Exists(file)) File.Delete(file); File.Move(temp,file);
+    StopServer(); Process.Start(new ProcessStartInfo("msiexec.exe","/i \""+file+"\"") {UseShellExecute=true}); Close();
+   } finally { if(File.Exists(temp)) File.Delete(temp); }
+  } catch(Exception ex) { Append("更新檢查失敗："+ex.GetType().Name+" "+ex.Message); if(requested && !IsDisposed) MessageBox.Show(this,"更新未完成，請檢查網路或稍後從 GitHub Release 下載。\r\n"+ex.Message,"更新失敗",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+ }
  static int SelfTest(string target) {
   string path=Path.GetFullPath(target);
   if(Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length!=0) throw new IOException("測試目錄必須是空的");
