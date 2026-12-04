@@ -71,8 +71,7 @@ class Launcher : Form {
    MessageBox.Show("目前已設定 HTTPS 反向代理：後端維持在 127.0.0.1。請在 Caddy 或 IIS 設定選擇的 IP（"+chosen+"）及相符憑證；此程式不會自動修改代理或憑證。", "HTTPS 設定");
   } else websiteUrl="http://localhost:"+port+"/studios";
   // Do not mistake an existing service's health response for our own process.
-  try { var probe=new TcpListener(IPAddress.Loopback,port); probe.Start(); probe.Stop(); }
-  catch(SocketException) { throw new IOException("本機後端埠 "+port+" 已被使用，請先停止佔用的服務。"); }
+  if(IsListening(IPAddress.Loopback,port)) throw new IOException("本機後端埠 "+port+" 已被使用，請先停止佔用的服務。");
   var p = new ProcessStartInfo(Path.Combine(root,"runtime","python.exe"),"server.py") {WorkingDirectory=root, UseShellExecute=false, CreateNoWindow=true, RedirectStandardError=true, RedirectStandardOutput=true, StandardErrorEncoding=Encoding.UTF8, StandardOutputEncoding=Encoding.UTF8};
   p.EnvironmentVariables["PYTHONUTF8"]="1"; p.EnvironmentVariables["SCRATCH_DATA_DIR"]=data; p.EnvironmentVariables["SCRATCH_HOST"]=(proxy || managedHttps) ? "127.0.0.1" : chosen;
   if(managedHttps) p.EnvironmentVariables["SCRATCH_BEHIND_HTTPS_PROXY"]="1";
@@ -95,8 +94,7 @@ class Launcher : Form {
  async Task StartGateway(string address, int backendPort) {
   string executable=Path.Combine(root,"caddy","caddy.exe");
   if(!File.Exists(executable)) throw new IOException("找不到 HTTPS 元件，請重新安裝。");
-  try { var probe=new TcpListener(IPAddress.Parse(address),5000); probe.Start(); probe.Stop(); }
-  catch(SocketException) { throw new IOException("所選網路介面的 5000 埠已被使用。"); }
+  if(IsListening(IPAddress.Parse(address),5000)) throw new IOException("所選網路介面的 5000 埠已被使用。");
   Directory.CreateDirectory(data);
   string config=Path.Combine(data,"lan-test.Caddyfile");
   string subnet=FindSubnet(address);
@@ -122,6 +120,12 @@ class Launcher : Form {
   if(!gateway.HasExited){gateway.Kill();gateway.WaitForExit(5000);}
   gateway.Dispose(); gateway=null;
   throw new IOException("HTTPS 入口啟動失敗，請檢查 5000 埠及 server.log。");
+ }
+ static bool IsListening(IPAddress address, int port) {
+  foreach(var endpoint in IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()) {
+   if(endpoint.Port==port && (endpoint.Address.Equals(address) || endpoint.Address.Equals(IPAddress.Any) || endpoint.Address.Equals(IPAddress.IPv6Any))) return true;
+  }
+  return false;
  }
  static string FindSubnet(string address) {
   foreach(var nic in NetworkInterface.GetAllNetworkInterfaces()) {
